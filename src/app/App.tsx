@@ -20,10 +20,33 @@ export function App() {
 
   useEffect(() => {
     if (!host.current) return;
-    const game = createGame(host.current, input, {
+    const parent = host.current;
+    const shell = parent.parentElement!;
+    const viewport = window.visualViewport;
+    function fitShell() {
+      shell.style.width = Math.round(viewport?.width ?? window.innerWidth) + 'px';
+      shell.style.height = Math.round(viewport?.height ?? window.innerHeight) + 'px';
+    }
+    fitShell();
+    const game = createGame(parent, input, {
       publish: (value) => useSessionStore.getState().publish(value)
     });
+    let frame = 0;
+    function resize() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        fitShell();
+        if (game.isBooted) game.scale.setParentSize(parent.clientWidth, parent.clientHeight);
+      });
+    }
+    window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', resize);
+    viewport?.addEventListener('resize', resize);
     return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('orientationchange', resize);
+      viewport?.removeEventListener('resize', resize);
       game.destroy(true);
       input.reset();
     };

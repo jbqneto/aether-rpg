@@ -12,7 +12,7 @@ export function createGame(
     type: Phaser.CANVAS,
     parent,
     backgroundColor: '#172720',
-    scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
+    scale: { mode: Phaser.Scale.RESIZE, expandParent: false, width: '100%', height: '100%' },
     render: { pixelArt: true, roundPixels: true },
     scene: [new WorldScene(input, output)]
   });

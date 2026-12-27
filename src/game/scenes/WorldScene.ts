@@ -74,13 +74,9 @@ export class WorldScene extends Phaser.Scene {
   private resize() {
     const { width, height } = this.scale;
     const m = maps[this.area!];
-    const inside = m.width < 500;
-    const zoom = inside ? Math.min(2, width / 480, height / 355) : height >= 620 ? 2 : 1;
+    const zoom = Math.max(width / m.width, height / m.height, height >= 620 ? 2 : 1);
     const cam = this.cameras.main;
-    cam.setZoom(zoom);
-    const padX = Math.max(0, (width / zoom - m.width) / 2);
-    const padY = Math.max(0, (height / zoom - m.height) / 2);
-    cam.setBounds(-padX, -padY, m.width + padX * 2, m.height + padY * 2);
+    cam.setSize(width, height).setZoom(zoom).setBounds(0, 0, m.width, m.height);
     cam.startFollow(this.player, true);
   }
   private figure(x: number, y: number, id: string) {

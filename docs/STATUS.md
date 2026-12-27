@@ -1,5 +1,12 @@
 # Status
 
+## Rotação e área visível · 27/12/2026
+
+- Reproduzido em produção no Chromium emulado. Ao girar de retrato para paisagem, o canvas permanecia em 393×873 dentro de 873×393. A página agora sincroniza o Phaser RESIZE com visualViewport na abertura, na rotação e nas mudanças de tamanho. A câmera cobre a tela também nos interiores. Mantidos viewport-fit=cover e os recuos de segurança do HUD e dos controles.
+- `npm run check` passou com TypeScript, 15 testes e build. Persiste o aviso de tamanho do pacote do Vite. `npm run test:e2e` passou com 14 testes e 4 ignorados por perfil. Conferidos canvas, limites e sobreposição em desktop e celular emulado após rotação, com movimento e ataque simultâneos no perfil móvel nas duas resoluções.
+- Capturas do Chromium em [873×393](screenshots/landscape-873.png) e [1280×720](screenshots/landscape-1280.png), idênticas no build local com `vite preview`. Conferidos também 873×302 e mudança simulada de visualViewport de 393 para 305 px e de volta sem alterar a janela.
+- Próxima verificação após publicação pelo orquestrador é girar um Android físico com a barra do Chrome aberta e recolhida. O jogo ocupa a área disponível e não força a ocultação da barra.
+
 ## Primeira missão jogável · 27/12/2026
 
 - Aventureiro, três NPCs, vila, duas casas navegáveis e bosque. Ataque direcional, defesa frontal com vigor, duas espécies, tônicos, descanso, morte e retorno à praça. Missão com contadores, entrega única, progresso salvo no IndexedDB e teto no nível 10.

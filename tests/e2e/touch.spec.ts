@@ -33,3 +33,53 @@ test('move and guard together, cancel and rotate without stuck input', async ({
   await expect(page.locator('header')).toContainText('Vigor');
   await session.detach();
 });
+
+for (const [width, height] of [[873, 393], [1280, 720]] as const) {
+  test(`fills landscape after rotation at ${width}×${height}`, async ({ page, context }, info) => {
+    await page.setViewportSize({ width: height, height: width });
+    await page.goto('/');
+    const canvas = page.locator('canvas');
+    await expect(canvas).toHaveAttribute('width', String(height));
+    await page.setViewportSize({ width, height });
+    await expect(page.locator('header')).toBeVisible();
+    await expect(canvas).toHaveAttribute('width', String(width));
+    await expect(canvas).toHaveAttribute('height', String(height));
+    expect(await canvas.boundingBox()).toEqual({ x: 0, y: 0, width, height });
+
+    const boxes = await page.locator('.stats, .tracker, .joystick, .action-button, .prompt')
+      .evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+    for (const [i, box] of boxes.entries()) {
+      expect(box.left >= 0 && box.top >= 0 && box.right <= width && box.bottom <= height).toBe(true);
+      for (const other of boxes.slice(0, i)) {
+        expect(box.right <= other.left || box.left >= other.right ||
+          box.bottom <= other.top || box.top >= other.bottom).toBe(true);
+      }
+    }
+    if (info.project.name !== 'mobile') return;
+
+    // Observe the sword sweep drawn by WorldScene without exposing game state.
+    await page.evaluate(() => {
+      const arc = CanvasRenderingContext2D.prototype.arc;
+      CanvasRenderingContext2D.prototype.arc = function (...args) {
+        if (args[2] === 44) this.canvas.dataset.sweep = 'true';
+        arc.apply(this, args);
+      };
+    });
+    const session = await context.newCDPSession(page);
+    const joy = (await page.getByTestId('joystick').boundingBox())!;
+    const attack = (await page.getByRole('button', { name: 'Atacar' }).boundingBox())!;
+    const xy = page.getByTestId('coordinates');
+    const before = await xy.textContent();
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [
+        { id: 1, x: joy.x + 20, y: joy.y + joy.height / 2 },
+        { id: 2, x: attack.x + attack.width / 2, y: attack.y + attack.height / 2 }
+      ]
+    });
+    await expect(canvas).toHaveAttribute('data-sweep', 'true');
+    await expect(xy).not.toHaveText(before!);
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await session.detach();
+  });
+}
