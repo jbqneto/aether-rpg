@@ -1,0 +1,55 @@
+# Status
+
+## Primeira missão jogável · 27/12/2026
+
+- Aventureiro, três NPCs, vila, duas casas navegáveis e bosque. Ataque direcional, defesa frontal com vigor, duas espécies, tônicos, descanso, morte e retorno à praça. Missão com contadores, entrega única, progresso salvo no IndexedDB e teto no nível 10.
+- Foram usados scripts locais de pixel art com fontes editáveis. Verificação com Pillow das 19 folhas RGBA, 656 células preenchidas, variação em todas as linhas. Revisadas sequências de movimento e combate por capturas do Playwright e a composição em [1280×720](screenshots/desktop.png) e [873×393](screenshots/mobile.png).
+- O primeiro teste offline mostrou sobreposição durante o bote. Ajustada a distância, acrescentados indicador da guarda e teste do contra-ataque. Com `npm run preview -- --host 127.0.0.1` e Playwright, desativei a rede depois da carga, atravessei o portão, bloqueei o cão (100 → 98 de vida) e venci o encontro (+9 XP). [Captura da guarda](screenshots/guard.png).
+- `npm run check` passou (TypeScript, 15 testes e build). Vite avisou sobre o pacote de 1,74 MB, aproximadamente 416 kB gzip.
+- `npm run test:e2e` passou novamente após os ajustes (8 aprovados, 4 fora de perfil). Chromium 1260, dois workers. Inclui missão por teclado e toque, recarga sem duplicação, save incompatível preservado, movimento com defesa, cancelamento e rotação.
+- Sem Git neste diretório. Próxima etapa é medir em celular físico e fazer playtest humano. A [estimativa de progressão](PACING.md) não comprova quatro horas até o nível 10. A rota automatizada leva menos de um minuto, sem representar o tempo de um jogador novo. Pouca variedade depois da missão. A validação visual foi por amostragem de capturas, sem revisão manual de todas as combinações de poses.
+
+## Histórico do scaffold v0.1.0
+
+- Implementado: Vite + React/TypeScript, Phaser, cena geométrica de teste, câmera, movimento normalizado, botão de ação de teste, desktop/mobile input strategies, joystick virtual, orientação portrait bloqueada, estado UI separado, testes de input e smoke tests.
+- Documentado: MVP, regras de progressão e escopo, arquitetura, identidade visual e folhas de animação, roteiro de execução autônoma.
+- Pendente: todos os mapas de produção, arte completa, NPCs, missões, combate/defesa, níveis, inventário, save IndexedDB e narrativa. O layout atual é apenas um smoke test.
+- Referências do usuário indisponíveis durante a geração inicial. Copiar referências visuais autorizadas para `references/`, se disponíveis; caso contrário seguir a direção original já documentada.
+- Pacing de quatro horas é um alvo, não validado por playtest humano.
+- O nome Aether RPG é provisório.
+- Próximo: validar scaffold, criar primeiro mapa de produção e sprite do aventureiro.
+
+Registrar aqui os resultados de cada checkpoint, comandos executados e limitações concretas. Não marcar itens como completos antes de verificá-los.
+
+### Validação do scaffold (27/12/2026)
+
+- `npm run check`: TypeScript, 5 testes unitários e build de produção passaram.
+- `npm run test:e2e -- --workers=2`: 4 testes aprovados, 2 ignorados intencionalmente por perfil (desktop/mobile); movimento por teclado, touch e orientação retrato/horizontal verificados em Chromium emulado. O download do Chromium específico da versão atual do Playwright falhou neste ambiente; testes executados com binário alternativo de Chromium 140 por `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. Ainda não houve teste em telefone físico.
+- `npm audit`: zero vulnerabilidades reportadas no lockfile nesta execução; revalidar quando alterar dependências.
+- O build emite aviso de chunk JS grande (~1,68 MB bruto, ~404 kB gzip) devido ao motor e dependências. Não bloqueia o scaffold, mas medir carregamento mobile após adicionar assets.
+
+### Retomada do MVP
+- Sem repositório Git ou referências gráficas. Arte de monstros, pisos e objetos isolada em ../aether-art-t1c. Humanos e integração no diretório principal.
+- `npm ci && npm run check` passou (5 testes, aviso de chunk grande). `npm run test:e2e` falhou por falta do Chromium 1260. `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$HOME/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell npm run test:e2e -- --workers=2` passou (4 aprovados, 2 fora de perfil). Instalação da versão 1260 iniciada.
+- Plano: mapas e domínio da missão/combate, persistência, integração Phaser e HUD, revisão visual e E2E.
+
+### Regras e dados
+- `python3 scripts/assets/maps.py` gerou os quatro mapas Tiled. Implementados comandos, domínio de combate, objetivos, diálogos, progressão e repositório IndexedDB. `npx playwright install chromium` concluiu (1260).
+- `npm run check` passou (11 testes). O navegador ainda usa a cena inicial. Próximo passo é integrar o domínio à cena e testar persistência real.
+
+### Integração visual
+- Arte original determinística local em Python (Pillow para humanos e complementos, stdlib para o lote t1c). Inspecionadas folhas, objetos e abertura em 1280×720 e 873×393. Integrados Phaser, HUD e controles.
+- `npm run check` passou (11 testes, aviso de chunk grande). `npm run test:e2e -- --workers=2` com Chromium 1260 passou (4 aprovados, 2 fora de perfil). Falta verificar a missão completa, cancelamento e recarga real.
+
+### Percurso da missão
+- Primeiro percurso desktop encontrou pressão simultânea do cão e do broto na trilha oeste. A morte devolveu o aventureiro à praça com os objetivos preservados. Reposicionados os encontros. `npm run test:e2e -- quest --project=desktop --output=/tmp/q2test` e `npm run test:e2e -- quest --project=mobile --output=/tmp/qmob` passaram individualmente com as duas casas, três diálogos, coleta, combate, entrega, reload e repetição.
+- `npm run check` passou (14 testes). Corrigidas colisões de paredes e portão. `npm run preview -- --host 127.0.0.1` com rede desativada no Chromium após carregar revelou sobreposição no bote do cão. Próximo passo é corrigir a distância, verificar defesa e repetir testes.
+
+### Estudo visual v2 · caminhada sul
+
+- Inspecionadas as três fichas oficiais do arquivo v2 e a arte anterior. Contrato e avaliação em [docs/art/V2.md](art/V2.md). Escopo isolado em `docs/art/pilot`, sem substituir a arte do jogo.
+- Primeira versão de t1c em Phaser Canvas. `npm run typecheck` e `npm run test:e2e -- walk.spec` passaram nos dois perfis após corrigir o import de JSON. A revisão quadro a quadro revelou deriva de 6 px de mundo no apoio. Solicitei revisão do ciclo antes de ampliar o lote.
+- A segunda revisão apresentou salto lateral. A terceira, montada por t1c com poses das duas anteriores, passou no teste de apoio por quadro. Máximos de 0,42 px horizontal e 1 px vertical em unidades do mundo. `npm run check` passou (15 testes e build, aviso de tamanho mantido). `npm run test:e2e -- walk.spec` passou nos dois perfis do Chromium. [Capturas no Phaser](art/pilot/phaser.png).
+- Próxima tarefa de arte é suavizar a transição da espada e dos joelhos nos quadros 2 e 6 antes da expansão. A velocidade do ensaio é de 18 px/s. Não validada na velocidade de produção ou em hardware móvel físico. Sem alteração de gameplay.
+- **r4 no piloto sul**. t1c substituiu as duas passagens. Comparação RGBA confirmou alterações exclusivamente em 2 e 6. Conferidas as oito poses no Phaser em 1× e 2×. A espada e o escudo mantêm as mãos anatômicas. Deriva vertical máxima de 1 px e horizontal de 0,42 px no mundo. `npm run check` passou (15 testes e build, aviso de chunk grande). `npm run test:e2e -- walk.spec` passou em desktop e celular emulado (2/2). O piloto continua separado do jogo. Próximo passo técnico é validar as demais vistas com o mesmo critério e calibrar a corrida para a velocidade real.
+- Sincronizada a exportação final r4 após a limpeza do alfa pelo t1c. PNG idêntico ao entregue, capturas renovadas e os dois testes do piloto passaram novamente com as mesmas medidas.

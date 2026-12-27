@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "iren",
+  "frameWidth": 96,
+  "frameHeight": 96,
+  "pivot": {
+    "x": 48,
+    "y": 76
+  },
+  "directions": [
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE",
+    "E",
+    "SE"
+  ],
+  "actions": {
+    "idle": {
+      "file": "idle.png",
+      "frameCount": 4,
+      "fps": 4,
+      "loop": true
+    }
+  }
+}

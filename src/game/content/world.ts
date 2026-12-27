@@ -1,0 +1,79 @@
+import town from '../../../public/assets/maps/town.json';
+import forest from '../../../public/assets/maps/forest.json';
+import inn from '../../../public/assets/maps/inn.json';
+import house from '../../../public/assets/maps/herbalist-house.json';
+import type { Vector2 } from '../domain/vector';
+
+export const names = {
+  town: 'Vila do Cobre',
+  forest: 'Bosque do Orvalho',
+  inn: 'Pousada',
+  'herbalist-house': 'Casa de Maela'
+};
+export type Area = keyof typeof names;
+export const actors = { maela: 'Maela', iren: 'Iren', tomas: 'Tomas' };
+export type NPC = keyof typeof actors;
+export const species = {
+  'sprout-sentinel': { hp: 36, speed: 52, damage: 10, xp: 5, reach: 43, windup: 0.65, recovery: 1.15 },
+  'moss-hound': { hp: 58, speed: 86, damage: 17, xp: 9, reach: 74, windup: 0.48, recovery: 1.65 }
+};
+export type Species = keyof typeof species;
+export const costs = [120, 220, 350, 500, 700, 950, 1250, 1650, 2100];
+export const potion = { id: 'dew', name: 'Tônico', heal: 45 } as const;
+export const origin = { area: 'town' as Area, x: 512, y: 402 };
+export function distance(a: Vector2, b: Vector2) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function map(data: typeof town) {
+  const layer = (key: string) => data.layers.find((l) => l.name === key)?.objects ?? [];
+  const objects = layer('objects');
+  const tiles = data.layers[0]?.data;
+  if (
+    !tiles ||
+    tiles.length !== data.width * data.height ||
+    tiles.some((id) => !data.tilesets[id - 1]) ||
+    objects.some(
+      (o) =>
+        !Number.isFinite(o.x + o.y) ||
+        !(
+          o.type === 'herb' ||
+          (o.type === 'portal' && Object.hasOwn(names, o.name)) ||
+          (o.type === 'npc' && Object.hasOwn(actors, o.name)) ||
+          Object.hasOwn(species, o.type)
+        )
+    )
+  )
+    throw Error('Mapa inválido');
+  return {
+    width: data.width * 32,
+    height: data.height * 32,
+    tiles,
+    tilesets: data.tilesets,
+    props: layer('props'),
+    walls: layer('collision'),
+    objects
+  };
+}
+export const maps = {
+  town: map(town),
+  forest: map(forest),
+  inn: map(inn),
+  'herbalist-house': map(house)
+};
+export const spawns = maps.forest.objects.filter((o) => Object.hasOwn(species, o.type));
+export const herbs = maps.forest.objects.filter((o) => o.type === 'herb');
+export function free(area: Area, x: number, y: number) {
+  const m = maps[area];
+  const inset = area === 'town' || area === 'forest' ? 42 : 25;
+  return (
+    x >= inset &&
+    x <= m.width - inset &&
+    y >= inset &&
+    y <= m.height - inset &&
+    !m.walls.some(
+      (w) => x > w.x - 11 && x < w.x + w.width + 11 && y > w.y - 6 && y < w.y + w.height + 6
+    ) &&
+    !m.objects.some((o) => o.type === 'npc' && distance(o, { x, y }) < 24)
+  );
+}

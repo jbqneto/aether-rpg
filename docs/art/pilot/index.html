@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aether · Caminhada sul</title>
+  <style>
+    body {
+      margin: 0;
+      background: #182621;
+      color: #fff4d8;
+      font: 15px system-ui;
+    }
+    canvas {
+      display: block;
+    }
+    header {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      background: #15241fe6;
+      padding: 12px 16px;
+      border: 1px solid #d5b776;
+      border-radius: 6px;
+    }
+    button {
+      font: inherit;
+      background: #f8da9a;
+      color: #14251e;
+      border: 0;
+      border-radius: 4px;
+      padding: 8px 12px;
+      min-height: 44px;
+    }
+    p {
+      margin: 6px 0 12px;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+  <header>
+    <strong>Aventureiro · Caminhada sul</strong>
+    <p id="phase">Carregando…</p>
+    <button id="pause">Pausar</button>
+    <button id="next">Avançar quadro</button>
+  </header>
+  <script type="module" src="./walk.js"></script>
+</html>

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "adventurer",
+  "frameWidth": 96,
+  "frameHeight": 96,
+  "pivot": {
+    "x": 48,
+    "y": 76
+  },
+  "directions": [
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE",
+    "E",
+    "SE"
+  ],
+  "actions": {
+    "idle": {
+      "file": "idle.png",
+      "frameCount": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "file": "walk.png",
+      "frameCount": 6,
+      "fps": 10,
+      "loop": true
+    },
+    "attack": {
+      "file": "attack.png",
+      "frameCount": 6,
+      "fps": 10,
+      "loop": false,
+      "contactFrameIndex": 3
+    },
+    "defend": {
+      "file": "defend.png",
+      "frameCount": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "hurt": {
+      "file": "hurt.png",
+      "frameCount": 2,
+      "fps": 11,
+      "loop": false
+    },
+    "death": {
+      "file": "death.png",
+      "frameCount": 4,
+      "fps": 6,
+      "loop": false
+    }
+  }
+}

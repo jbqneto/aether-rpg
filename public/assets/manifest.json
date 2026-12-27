@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "scope": "Aether RPG",
+  "license": "Original artwork for this project. No third-party artwork.",
+  "generation": {
+    "method": "deterministic-local-python-pixel-art",
+    "externalServicesUsed": false,
+    "runtimeGeneration": false,
+    "scripts": [
+      "scripts/assets/pixel_lib.py",
+      "scripts/assets/generate_enemies.py",
+      "scripts/assets/generate_environment.py",
+      "scripts/assets/maps.py",
+      "scripts/assets/people.py",
+      "scripts/assets/decor.py"
+    ]
+  },
+  "enemies": {
+    "sprout-sentinel": {
+      "meta": "enemies/sprout-sentinel/meta.json",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "pivot": {
+        "x": 48,
+        "y": 76
+      },
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "actions": {
+        "idle": "enemies/sprout-sentinel/idle.png",
+        "walk": "enemies/sprout-sentinel/walk.png",
+        "attack": "enemies/sprout-sentinel/attack.png",
+        "hurt": "enemies/sprout-sentinel/hurt.png",
+        "death": "enemies/sprout-sentinel/death.png"
+      },
+      "frameCounts": {
+        "idle": 4,
+        "walk": 6,
+        "attack": 6,
+        "hurt": 2,
+        "death": 4
+      },
+      "attackContactFrameIndex": 3
+    },
+    "moss-hound": {
+      "meta": "enemies/moss-hound/meta.json",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "pivot": {
+        "x": 48,
+        "y": 76
+      },
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "actions": {
+        "idle": "enemies/moss-hound/idle.png",
+        "walk": "enemies/moss-hound/walk.png",
+        "attack": "enemies/moss-hound/attack.png",
+        "hurt": "enemies/moss-hound/hurt.png",
+        "death": "enemies/moss-hound/death.png"
+      },
+      "frameCounts": {
+        "idle": 4,
+        "walk": 6,
+        "attack": 6,
+        "hurt": 2,
+        "death": 4
+      },
+      "attackContactFrameIndex": 3
+    }
+  },
+  "tilesets": {
+    "grass": {
+      "file": "tilesets/grass.png",
+      "width": 32,
+      "height": 32,
+      "seamless": true
+    },
+    "dirt": {
+      "file": "tilesets/dirt.png",
+      "width": 32,
+      "height": 32,
+      "seamless": true
+    },
+    "wood": {
+      "file": "tilesets/wood.png",
+      "width": 32,
+      "height": 32,
+      "seamless": true
+    },
+    "forest": {
+      "file": "tilesets/forest.png",
+      "width": 32,
+      "height": 32,
+      "seamless": true
+    }
+  },
+  "props": {
+    "tree": {
+      "file": "props/tree.png",
+      "width": 96,
+      "height": 128,
+      "pivot": {
+        "x": 48,
+        "y": 118
+      },
+      "category": "foliage"
+    },
+    "rock": {
+      "file": "props/rock.png",
+      "width": 64,
+      "height": 48,
+      "pivot": {
+        "x": 32,
+        "y": 40
+      },
+      "category": "terrain"
+    },
+    "herb": {
+      "file": "props/herb.png",
+      "width": 32,
+      "height": 32,
+      "pivot": {
+        "x": 16,
+        "y": 26
+      },
+      "category": "quest-prop"
+    },
+    "well": {
+      "file": "props/well.png",
+      "width": 64,
+      "height": 64,
+      "pivot": {
+        "x": 32,
+        "y": 54
+      },
+      "category": "town"
+    },
+    "table": {
+      "file": "props/table.png",
+      "width": 64,
+      "height": 48,
+      "pivot": {
+        "x": 32,
+        "y": 40
+      },
+      "category": "interior"
+    },
+    "bed": {
+      "file": "props/bed.png",
+      "width": 64,
+      "height": 64,
+      "pivot": {
+        "x": 32,
+        "y": 54
+      },
+      "category": "interior"
+    },
+    "herbalist": {
+      "file": "props/herbalist.png",
+      "width": 192,
+      "height": 160,
+      "pivot": {
+        "x": 96,
+        "y": 152
+      },
+      "doorCenter": {
+        "x": 96,
+        "y": 146
+      },
+      "category": "building"
+    },
+    "inn": {
+      "file": "props/inn.png",
+      "width": 192,
+      "height": 160,
+      "pivot": {
+        "x": 96,
+        "y": 152
+      },
+      "doorCenter": {
+        "x": 96,
+        "y": 146
+      },
+      "category": "building"
+    },
+    "gate": {
+      "file": "props/gate.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 116
+      },
+      "category": "landmark"
+    },
+    "wall": {
+      "file": "props/wall.png",
+      "width": 448,
+      "height": 96,
+      "pivot": {
+        "x": 224,
+        "y": 96
+      }
+    },
+    "fence": {
+      "file": "props/fence.png",
+      "width": 64,
+      "height": 40,
+      "pivot": {
+        "x": 32,
+        "y": 40
+      }
+    },
+    "rug": {
+      "file": "props/rug.png",
+      "width": 112,
+      "height": 64,
+      "pivot": {
+        "x": 56,
+        "y": 64
+      }
+    },
+    "flowers": {
+      "file": "props/flowers.png",
+      "width": 32,
+      "height": 32,
+      "pivot": {
+        "x": 16,
+        "y": 32
+      }
+    }
+  },
+  "humans": [
+    "characters/adventurer/character.json",
+    "npcs/maela/meta.json",
+    "npcs/tomas/meta.json",
+    "npcs/iren/meta.json"
+  ],
+  "maps": [
+    "maps/town.json",
+    "maps/forest.json",
+    "maps/inn.json",
+    "maps/herbalist-house.json"
+  ]
+}

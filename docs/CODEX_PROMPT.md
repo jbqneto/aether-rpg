@@ -1,0 +1,19 @@
+# Prompt para o Codex (execução local)
+
+Cole este texto no Codex CLI/Desktop, aberto na pasta raiz do projeto.
+
+---
+
+Continue this repository autonomously. Read AGENTS.md and all documents listed there, especially docs/MVP.md, docs/ART_DIRECTION.md, docs/art/*.md and docs/OVERNIGHT_PLAN.md. I am going to sleep; the target working window is roughly seven hours (23:00 to 06:00 local time). Do not ask me to approve ordinary implementation decisions during this window. Make the best progress you can, preserve a runnable build, report tool/runtime restrictions honestly, and do not claim that completion by 06:00 is guaranteed.
+
+Transform the current technical scaffold into the playable first chapter described in docs/MVP.md. This is an ORIGINAL top-down 2D action RPG on desktop and a landscape mobile browser. Focus on the complete first quest loop: move; talk to at least three NPCs; enter and exit two actual house interiors; accept a quest; travel from town to the surrounding forest; attack and defend against at least two monster species; fulfill objectives; return; turn in once; earn a reward; save and reload. The whole game may have one small town and one forest only, plus the interiors. Adventurer is the only class; level 10 is the cap and the mentor's profession-related dialogue unlocks there, but do not implement profession selection. Aim for four hours or longer of normal play to hit the level cap with documented, adjustable XP pacing, not an artificial timer. The first quest must be achievable early. Write original in-game dialogue, an engaging hook and a surprising mystery, without explaining story twists in your engineering report.
+
+Generate original, consistent character sprite sheets, NPC sprites, monster sprites, tiles, props, house interiors and UI assets using authorized image generation capabilities available locally. Follow the detailed visual contracts. The adventurer must be recognizable and animate in eight directions, including distinct attack and defend actions. Inspect sprites and actual animation; do not deliver static geometric placeholders for final characters. If no authorized image generator is available, implement original pixel-art generation locally with an editable deterministic source and animated frames; report this fallback. Do not reproduce protected artwork. Do not install arbitrary external scripts, incur paid costs, or use unapproved external services. Use references/ only to derive broad art direction.
+
+Prioritize P0/P1 in docs/OVERNIGHT_PLAN.md; optional features only after the required loop is working. Preserve separation between pure game rules, application, Phaser, React UI and storage. Implement matching desktop and mobile controls, full landscape support and portrait gate. Browser-based, single-player, no backend. Keep the game lightweight and suitable for integrated graphics. Implement IndexedDB persistence with a repository abstraction and versioned saves. Keep content data-driven, add automated tests for gameplay rules and browser E2E flows. Run npm run check and npm run test:e2e (if Chromium is available), and visibly inspect desktop/mobile output. Do not change tests merely to make defects pass.
+
+Work incrementally. Update docs/STATUS.md at every checkpoint with actual verification, known issues and next task. Make small local commits only if a Git repository exists; do not push. Use the final part of the window to stabilize and validate instead of adding optional features. Ensure I can start the game with npm ci / npm run dev. The handoff should list exactly what works, exact commands and tests, incomplete requirements, art generation method/fallback, and unverified assumptions. Keep the story itself a surprise.
+
+Start by inspecting the scaffold and checking the local prerequisites. Then proceed without waiting for further instructions unless you encounter a material safety or authorization blocker.
+
+---
