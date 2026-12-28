@@ -163,16 +163,24 @@ export class WorldScene extends Phaser.Scene {
               : o.name === 'forest'
                 ? '↑ Bosque'
                 : 'Maela';
-        this.add
+        const sign = this.add
           .text(o.x, o.y + (o.name === 'town' ? -16 : 12), title, {
-            fontFamily: 'sans-serif',
-            fontSize: '13px',
-            color: '#ffe5ac',
-            backgroundColor: '#19241eee',
-            padding: { x: 6, y: 3 }
+            fontFamily: 'Georgia, serif',
+            fontStyle: 'bold',
+            fontSize: '24px',
+            color: '#ffe19c'
           })
+          .setScale(0.5)
           .setOrigin(0.5)
-          .setDepth(1800);
+          .setDepth(1801);
+        const w = sign.displayWidth + 18;
+        this.add
+          .graphics()
+          .setDepth(1800)
+          .fillStyle(0x0d2533, 0.94)
+          .fillRoundedRect(o.x - w / 2, sign.y - 11, w, 22, 9)
+          .lineStyle(1.5, 0xd9b36a)
+          .strokeRoundedRect(o.x - w / 2, sign.y - 11, w, 22, 9);
       }
     }
     this.player = this.figure(p.x, p.y, hero.id);
