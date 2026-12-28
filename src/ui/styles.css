@@ -25,6 +25,14 @@ body,
   overflow: hidden;
   isolation: isolate;
   background: #172720;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Toque longo em ícone não pode abrir o menu de imagem do Android. */
+.game-shell img {
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
 .game-canvas {
   position: absolute;
@@ -364,12 +372,18 @@ button:disabled {
   margin-left: 10px;
 }
 .actions {
-  display: grid;
-  grid-template-columns: repeat(2, 78px);
-  gap: 8px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
 }
-.actions button:first-child {
-  grid-column: 2;
+.actions .primary {
+  width: 96px;
+  height: 96px;
+}
+.action-button:disabled,
+.hotkeys .off {
+  opacity: 0.4;
+  background: none;
 }
 @media (pointer: coarse) {
   .purse button {
@@ -422,11 +436,13 @@ button:disabled {
   padding: 0;
 }
 @media (max-height: 320px) and (orientation: landscape) {
-  .actions button,
-  .actions button:first-child {
-    width: 54px;
-    height: 54px;
-    justify-self: center;
+  .actions button {
+    width: 60px;
+    height: 60px;
+  }
+  .actions .primary {
+    width: 76px;
+    height: 76px;
   }
 }
 .fullscreen-button {

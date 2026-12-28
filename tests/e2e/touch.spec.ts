@@ -83,3 +83,18 @@ for (const [width, height] of [[873, 393], [1280, 720]] as const) {
     await session.detach();
   });
 }
+
+test('long press on the controls never opens the image menu', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile');
+  await page.goto('/');
+  const shield = page.getByRole('button', { name: 'Defender' });
+  await expect(shield).toBeVisible();
+  const result = await shield.evaluate((button) => {
+    const { x, y, width, height } = button.getBoundingClientRect();
+    const target = document.elementFromPoint(x + width / 2, y + height / 2)!;
+    const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+    return { tag: target.tagName, prevented: event.defaultPrevented };
+  });
+  expect(result).toEqual({ tag: 'BUTTON', prevented: true });
+});

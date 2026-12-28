@@ -1,5 +1,11 @@
 # Status
 
+## Correções de celular na UI · 28/12/2026
+
+- Um só botão principal alterna entre espada e mão, com aparência apagada quando a ação é `none`. A barra de progresso do portal é desenhada sob o herói. O menu de imagem do Android foi bloqueado no toque longo.
+- Dependem de `session.ts` (Codex), com nomes já combinados: `hud.action` (`attack`, `interact`, `none`), `hud.portal` e `Session.portalProgress`. Até lá, a mão é deduzida do aviso na tela, o ataque não fica apagado na vila e a barra não aparece.
+- `npm run check` passou (16 testes e build). E2e completo com 15 aprovados e 5 ignorados por perfil. O teste novo confere o cancelamento do menu no Chromium emulado. Falta confirmar em um Android físico.
+
 ## Integração visual v2, etapas 1 a 4 · 28/12/2026
 
 - Árvores, casa de Maela, pousada frontal, poço e cercas v2, com `scale` e `shadow` por peça no manifesto. Objetos altos ficam translúcidos ao cobrir o herói. Personagens antigos mantêm filtragem de pixel art até serem substituídos.

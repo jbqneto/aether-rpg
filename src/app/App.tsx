@@ -4,7 +4,7 @@ import { DesktopInputStrategy } from '../game/adapters/DesktopInputStrategy';
 import { MobileInputStrategy } from '../game/adapters/MobileInputStrategy';
 import { createGame } from '../game/game';
 import { names } from '../game/content/world';
-import { MobileControls } from '../ui/MobileControls';
+import { MobileControls, type Action } from '../ui/MobileControls';
 import { art } from '../ui/art';
 import { useDevice } from './useDevice';
 import { useSessionStore } from './sessionStore';
@@ -12,11 +12,9 @@ import { useSessionStore } from './sessionStore';
 function shellElement(host: HTMLDivElement | null): HTMLElement { return host?.parentElement ?? document.documentElement; }
 
 const portraits: Record<string, string> = { Maela: 'maela', Tomas: 'tomas', Iren: 'iren' };
-const hotkeys = [
-  ['interact', 'Interagir', 'E'],
-  ['defend', 'Defender', 'Shift'],
-  ['attack', 'Atacar', 'Espaço']
-] as const;
+const interactKey = ['interact', 'Interagir', 'E'] as const;
+const guardKey = ['defend', 'Defender', 'Shift'] as const;
+const attackKey = ['attack', 'Atacar', 'Espaço'] as const;
 
 function Bar({ kind, label, value, max, text }: {
   kind: string; label: string; value: number; max: number; text?: string;
@@ -44,6 +42,8 @@ export function App() {
   const blocked = device.mobile && device.portrait;
   const { x, y, started, hud } = useSessionStore();
   const dialog = hud?.dialogue;
+  // shortcut: deduz do aviso na tela até a projeção trazer hud.action; depois, ler direto.
+  const action = (hud as { action?: Action } | undefined)?.action ?? (hud?.prompt ? 'interact' : 'attack');
 
   useEffect(() => {
     if (!host.current) return;
@@ -106,7 +106,7 @@ export function App() {
   }, [device.mobile, desktop, mobile, input, blocked, dialog]);
 
   return (
-    <main className="game-shell">
+    <main className="game-shell" onContextMenu={(e) => e.preventDefault()}>
       <div className="game-canvas" ref={host} data-testid="game-host" />
       {!blocked && fullscreenAvailable && <button className="fullscreen-button" aria-label={fullscreen ? 'Sair da tela cheia' : 'Tela cheia'} onClick={() => {
         if (fullscreen) { if (document.exitFullscreen) document.exitFullscreen(); else (document as Document & { webkitExitFullscreen?: () => void }).webkitExitFullscreen?.(); }
@@ -186,13 +186,13 @@ export function App() {
                 </div>
               )}
               {device.mobile ? (
-                <MobileControls strategy={mobile} />
+                <MobileControls strategy={mobile} action={action} />
               ) : (
                 <>
                   <footer className="control-hint">WASD ou setas para andar</footer>
                   <div className="hotkeys">
-                    {hotkeys.map(([icon, label, key]) => (
-                      <span key={icon}>
+                    {(action === 'interact' ? [guardKey, interactKey] : [guardKey, attackKey]).map(([icon, label, key]) => (
+                      <span key={icon} className={action === 'none' && icon === 'attack' ? 'off' : ''}>
                         <img src={art(icon)} alt={label} title={label} />
                         <kbd>{key}</kbd>
                       </span>

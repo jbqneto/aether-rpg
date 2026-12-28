@@ -5,7 +5,10 @@ import type { MobileInputStrategy } from '../game/adapters/MobileInputStrategy';
 
 const RADIUS = 40;
 
-export function MobileControls({ strategy }: { strategy: MobileInputStrategy }) {
+export type Action = 'attack' | 'interact' | 'none';
+
+export function MobileControls({ strategy, action }: { strategy: MobileInputStrategy; action: Action }) {
+  const pressed = useRef<Action>('none');
   const pointer = useRef<number | null>(null);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
 
@@ -71,9 +74,6 @@ export function MobileControls({ strategy }: { strategy: MobileInputStrategy }) 
         <span className="joystick-knob" style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
       </div>
       <div className="actions">
-        <button className="action-button" aria-label="Interagir" onClick={() => strategy.action()}>
-          <img src={art('interact')} alt="" draggable={false} />
-        </button>
         <button
           className="action-button"
           aria-label="Defender"
@@ -97,14 +97,21 @@ export function MobileControls({ strategy }: { strategy: MobileInputStrategy }) 
           <img src={art('defend')} alt="" draggable={false} />
         </button>
         <button
-          className="action-button"
-          aria-label="Atacar"
-          onPointerDown={() => strategy.attack()}
+          className="action-button primary"
+          aria-label={action === 'interact' ? 'Interagir' : 'Atacar'}
+          disabled={action === 'none'}
+          onPointerDown={() => {
+            pressed.current = action;
+            if (action === 'attack') strategy.attack();
+          }}
           onClick={(e) => {
-            if (!e.detail) strategy.attack();
+            // O botão pode trocar de função com o dedo apoiado: vale a função do início do toque.
+            const kind = e.detail ? pressed.current : action;
+            if (kind === 'interact') strategy.action();
+            else if (!e.detail && kind === 'attack') strategy.attack();
           }}
         >
-          <img src={art('attack')} alt="" draggable={false} />
+          <img src={art(action === 'interact' ? 'interact' : 'attack')} alt="" draggable={false} />
         </button>
       </div>
     </div>

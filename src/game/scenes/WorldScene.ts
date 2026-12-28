@@ -172,11 +172,11 @@ export class WorldScene extends Phaser.Scene {
           })
           .setScale(0.5)
           .setOrigin(0.5)
-          .setDepth(1801);
+          .setDepth(3);
         const w = sign.displayWidth + 18;
         this.add
           .graphics()
-          .setDepth(1800)
+          .setDepth(2)
           .fillStyle(0x0d2533, 0.94)
           .fillRoundedRect(o.x - w / 2, sign.y - 11, w, 22, 9)
           .lineStyle(1.5, 0xd9b36a)
@@ -231,6 +231,14 @@ export class WorldScene extends Phaser.Scene {
           : t * (c.guard ? 6 : c.moving ? 10 : 4);
     this.pose(player, hero.id, c.dir, action, Math.max(0, frame));
     player.setAlpha(c.hurt ? 0.6 : 1);
+    // shortcut: 0 até Session expor portalProgress; depois, ler direto.
+    const portal = (this.session as Session & { portalProgress?: number }).portalProgress ?? 0;
+    if (portal > 0) {
+      g.fillStyle(0x0d2533, 0.95).fillRoundedRect(p.x - 24, p.y + 7, 48, 9, 4.5);
+      g.lineStyle(1.5, 0xd9b36a).strokeRoundedRect(p.x - 24, p.y + 7, 48, 9, 4.5);
+      const w = 44 * Math.min(1, portal);
+      g.fillStyle(0x6fe0d2).fillRoundedRect(p.x - 22, p.y + 9, w, 5, Math.min(2.5, w / 2));
+    }
     if (c.guard) {
       const a = Math.PI / 2 + (c.dir * Math.PI) / 4;
       g.lineStyle(3, 0x9fe5dc, 0.9)
