@@ -11,7 +11,7 @@ import { useSessionStore } from './sessionStore';
 
 function shellElement(host: HTMLDivElement | null): HTMLElement { return host?.parentElement ?? document.documentElement; }
 
-const portraits: Record<string, string> = { Maela: 'maela', Tomas: 'tomas' };
+const portraits: Record<string, string> = { Maela: 'maela', Tomas: 'tomas', Iren: 'iren' };
 const hotkeys = [
   ['interact', 'Interagir', 'E'],
   ['defend', 'Defender', 'Shift'],

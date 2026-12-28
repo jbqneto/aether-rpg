@@ -345,6 +345,10 @@
     "hero": {
       "file": "ui/hero.png",
       "source": "ai-generated-original, aether-art-t1c/v2"
+    },
+    "iren": {
+      "file": "ui/iren.png",
+      "source": "ai-generated-original, aether-art-t1c/v2"
     }
   }
 }
