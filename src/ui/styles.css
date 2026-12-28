@@ -287,3 +287,15 @@ button:disabled {
     height: 54px;
   }
 }
+.fullscreen-button {
+  position: absolute;
+  z-index: 5;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  padding: 5px 8px;
+  border: 1px solid #ba965e;
+  border-radius: 6px;
+  color: #f8edd3;
+  background: #12241ff2;
+  font-size: 11px;
+}

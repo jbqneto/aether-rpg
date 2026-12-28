@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { InputBuffer } from '../game/application/input';
 import { DesktopInputStrategy } from '../game/adapters/DesktopInputStrategy';
 import { MobileInputStrategy } from '../game/adapters/MobileInputStrategy';
@@ -8,12 +8,18 @@ import { MobileControls } from '../ui/MobileControls';
 import { useDevice } from './useDevice';
 import { useSessionStore } from './sessionStore';
 
+function shellElement(host: HTMLDivElement | null): HTMLElement { return host?.parentElement ?? document.documentElement; }
+
 export function App() {
   const host = useRef<HTMLDivElement>(null);
   const input = useMemo(() => new InputBuffer(), []);
   const desktop = useMemo(() => new DesktopInputStrategy(input), [input]);
   const mobile = useMemo(() => new MobileInputStrategy(input), [input]);
   const device = useDevice();
+  const [fullscreen, setFullscreen] = useState(false);
+  const fullscreenAvailable = typeof document !== 'undefined' &&
+    (!!document.documentElement.requestFullscreen || !!(document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void }).webkitRequestFullscreen) &&
+    (!!document.exitFullscreen || !!(document as Document & { webkitExitFullscreen?: () => void }).webkitExitFullscreen);
   const blocked = device.mobile && device.portrait;
   const { x, y, started, hud } = useSessionStore();
   const dialog = hud?.dialogue;
@@ -39,11 +45,19 @@ export function App() {
         if (game.isBooted) game.scale.setParentSize(parent.clientWidth, parent.clientHeight);
       });
     }
+    const syncFullscreen = () => {
+      setFullscreen(!!(document.fullscreenElement || (document as Document & { webkitFullscreenElement?: Element }).webkitFullscreenElement));
+      resize();
+    };
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    document.addEventListener('webkitfullscreenchange', syncFullscreen);
     window.addEventListener('resize', resize);
     window.addEventListener('orientationchange', resize);
     viewport?.addEventListener('resize', resize);
     return () => {
       cancelAnimationFrame(frame);
+      document.removeEventListener('fullscreenchange', syncFullscreen);
+      document.removeEventListener('webkitfullscreenchange', syncFullscreen);
       window.removeEventListener('resize', resize);
       window.removeEventListener('orientationchange', resize);
       viewport?.removeEventListener('resize', resize);
@@ -73,6 +87,10 @@ export function App() {
   return (
     <main className="game-shell">
       <div className="game-canvas" ref={host} data-testid="game-host" />
+      {!blocked && fullscreenAvailable && <button className="fullscreen-button" aria-label={fullscreen ? 'Sair da tela cheia' : 'Tela cheia'} onClick={() => {
+        if (fullscreen) { if (document.exitFullscreen) document.exitFullscreen(); else (document as Document & { webkitExitFullscreen?: () => void }).webkitExitFullscreen?.(); }
+        else { const el = shellElement(host.current); if (el.requestFullscreen) el.requestFullscreen(); else (el as HTMLElement & { webkitRequestFullscreen?: () => void }).webkitRequestFullscreen?.(); }
+      }}>{fullscreen ? 'Sair' : 'Tela cheia'}</button>}
       {blocked ? (
         <section className="orientation-overlay" role="status" data-testid="orientation-overlay">
           <div className="rotate-symbol" aria-hidden="true">
