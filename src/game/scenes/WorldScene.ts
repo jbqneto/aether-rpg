@@ -11,6 +11,7 @@ import tomas from '../../../public/assets/npcs/tomas/meta.json';
 import iren from '../../../public/assets/npcs/iren/meta.json';
 import sprout from '../../../public/assets/enemies/sprout-sentinel/meta.json';
 import hound from '../../../public/assets/enemies/moss-hound/meta.json';
+import { paintGround } from './ground';
 import manifest from '../../../public/assets/manifest.json';
 
 const people = [hero, maela, tomas, iren, sprout, hound];
@@ -60,7 +61,7 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     for (const [key, item] of Object.entries(manifest.tilesets))
-      this.load.spritesheet(key, base + item.file, { frameWidth: 32, frameHeight: 32 });
+      this.load.image(key, base + item.file);
     for (const [key, item] of Object.entries(props)) this.load.image(key, base + item.file);
   }
   create() {
@@ -116,20 +117,18 @@ export class WorldScene extends Phaser.Scene {
     this.area = p.area;
     const m = maps[p.area];
     const inside = m.width < 500;
-    const ground = this.add.renderTexture(0, 0, m.width, m.height).setOrigin(0);
-    for (const [i, tile] of m.tiles.entries()) {
-      const x = (i * 32) % m.width,
-        y = Math.floor((i * 32) / m.width) * 32;
-      const name = m.tilesets[tile - 1]!.name as keyof typeof manifest.tilesets;
-      const { width, height } = manifest.tilesets[name];
-      // Quadro pela posição no mundo, para a textura grande continuar entre células vizinhas.
-      ground.drawFrame(name, ((y % height) * width) / 1024 + (x % width) / 32, x, y);
-      if ((tile === 1 || tile === 4) && (i * 73) % 137 < 10) ground.draw('flowers', x, y);
-    }
+    const image = (key: string) => this.textures.get(key).getSourceImage() as HTMLImageElement;
+    if (this.textures.exists('ground')) this.textures.remove('ground');
+    const ground = this.textures.createCanvas('ground', m.width, m.height)!;
+    const g = ground.context;
+    paintGround(g, m, image, p.area === 'town' ? { x: 512, y: 385 } : undefined);
+    for (const [i, tile] of m.tiles.entries())
+      if ((tile === 1 || tile === 4) && (i * 73) % 137 < 10)
+        g.drawImage(image('flowers'), (i * 32) % m.width, Math.floor((i * 32) / m.width) * 32);
     if (inside) {
-      ground.draw('wall', 0, 0);
-      ground.draw('rug', 168, 175);
-      ground.draw('rug', 168, 288);
+      g.drawImage(image('wall'), 0, 0);
+      g.drawImage(image('rug'), 168, 175);
+      g.drawImage(image('rug'), 168, 288);
     } else if (p.area === 'town') {
       for (let x = 0; x < m.width; x += 64) {
         if (x < 448 || x >= 576) this.prop('fence', x + 32, 94);
@@ -137,16 +136,20 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     this.tall = [];
-    const shade = this.make.graphics().fillStyle(0x17352f, 0.28);
+    g.fillStyle = '#17352f47';
     for (const o of m.props) {
       const type = o.type === 'tree' && p.area === 'forest' ? 'tree-forest' : o.type;
       const { shadow } = props[type]!;
-      if (shadow) shade.fillEllipse(o.x, o.y - 3, shadow * 1.15, Math.min(shadow * 0.4, 34));
-      const image = this.prop(type, o.x, o.y);
-      if (image.displayHeight > 100) this.tall.push(image);
+      if (shadow) {
+        g.beginPath();
+        g.ellipse(o.x, o.y - 3, shadow * 0.58, Math.min(shadow * 0.2, 17), 0, 0, Math.PI * 2);
+        g.fill();
+      }
+      const sprite = this.prop(type, o.x, o.y);
+      if (sprite.displayHeight > 100) this.tall.push(sprite);
     }
-    ground.draw(shade);
-    shade.destroy();
+    ground.refresh();
+    this.add.image(0, 0, 'ground').setOrigin(0);
     for (const o of m.objects) {
       if (o.type === 'npc') this.npc = this.figure(o.x, o.y, o.name);
       if (o.type === 'herb')
