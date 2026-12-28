@@ -65,8 +65,8 @@ export class WorldScene extends Phaser.Scene {
     for (const [key, item] of Object.entries(props)) this.load.image(key, base + item.file);
   }
   create() {
-    // Os personagens ainda são pixel art; os cenários v2 usam filtragem suave.
-    for (const sheet of people)
+    // NPCs e inimigos ainda são pixel art; o herói e os cenários v2 usam filtragem suave.
+    for (const sheet of people.filter((s) => s !== hero))
       for (const key of Object.keys(sheet.actions))
         this.textures.get(sheet.id + key).setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.saves.load().then(
@@ -96,9 +96,11 @@ export class WorldScene extends Phaser.Scene {
     cam.startFollow(this.player, true);
   }
   private figure(x: number, y: number, id: string) {
+    const { frameWidth, frameHeight, pivot } = people.find((s) => s.id === id)!;
     return this.add
       .image(x, y, id + 'idle')
-      .setOrigin(0.5, 76 / 96)
+      .setOrigin(pivot.x / frameWidth, pivot.y / frameHeight)
+      .setScale(id === hero.id ? hero.scale : 1)
       .setDepth(y);
   }
   private prop(type: string, x: number, y: number) {
@@ -228,7 +230,7 @@ export class WorldScene extends Phaser.Scene {
         ? (0.6 - c.swing) * 10
         : c.hurt
           ? (0.18 - c.hurt) * 11
-          : t * (c.guard ? 6 : c.moving ? 10 : 4);
+          : t * (c.guard ? 6 : c.moving ? 14 : 4);
     this.pose(player, hero.id, c.dir, action, Math.max(0, frame));
     player.setAlpha(c.hurt ? 0.6 : 1);
     // shortcut: 0 até Session expor portalProgress; depois, ler direto.

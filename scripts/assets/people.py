@@ -117,6 +117,7 @@ def generate():
  concept.save('scripts/assets/concept.png')
  for who in palette:
   hero=who=='adventurer'
+  if hero:continue # folhas do herói vêm de hero_v3.py
   dest=root/('characters' if hero else 'npcs')/who
   dest.mkdir(exist_ok=True,parents=True)
   meta=dict(schemaVersion=1,id=who,frameWidth=96,frameHeight=96,pivot=dict(x=48,y=76),directions=dirs,actions={})

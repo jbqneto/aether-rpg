@@ -1,5 +1,11 @@
 # Status
 
+## Herói v3 em oito direções · 28/12/2026
+
+- `python3 scripts/assets/hero_v3.py` gera repouso, caminhada (8 quadros), ataque, defesa, dano e morte a partir da folha de poses aprovada em `scripts/assets/sources/`. Tronco pintado, com pernas, braço da espada e escudo articulados por script. Espada embainhada e escudo nas costas fora de combate.
+- Solução local adotada porque a cota de geração de imagens acabou. Limitações: os braços não balançam na caminhada, a bainha e o escudo das costas continuam desenhados durante ataque e defesa, e a passada não foi calibrada contra deslizamento a 166 px/s.
+- NPCs e inimigos continuam em pixel art.
+
 ## Correções de celular na UI · 28/12/2026
 
 - Um só botão principal alterna entre espada e mão, com aparência apagada quando a ação é `none`. A barra de progresso do portal é desenhada sob o herói. O menu de imagem do Android foi bloqueado no toque longo.

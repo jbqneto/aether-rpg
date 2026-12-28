@@ -12,7 +12,8 @@
       "scripts/assets/generate_environment.py",
       "scripts/assets/maps.py",
       "scripts/assets/people.py",
-      "scripts/assets/decor.py"
+      "scripts/assets/decor.py",
+      "scripts/assets/hero_v3.py"
     ]
   },
   "enemies": {
@@ -350,5 +351,9 @@
       "file": "ui/iren.png",
       "source": "ai-generated-original, aether-art-t1c/v2"
     }
+  },
+  "hero": {
+    "meta": "characters/adventurer/character.json",
+    "source": "ai-generated-original pose sheet (aether-art-t1c/v2, adventurer-v3/turnaround.png), animated locally by scripts/assets/hero_v3.py"
   }
 }
