@@ -49,8 +49,9 @@ export class WorldScene extends Phaser.Scene {
         });
       }
     }
-    for (const [key, item] of Object.entries({ ...manifest.tilesets, ...manifest.props }))
-      this.load.image(key, base + item.file);
+    for (const [key, item] of Object.entries(manifest.tilesets))
+      this.load.spritesheet(key, base + item.file, { frameWidth: 32, frameHeight: 32 });
+    for (const [key, item] of Object.entries(manifest.props)) this.load.image(key, base + item.file);
   }
   create() {
     this.saves.load().then(
@@ -97,7 +98,10 @@ export class WorldScene extends Phaser.Scene {
     for (const [i, tile] of m.tiles.entries()) {
       const x = (i * 32) % m.width,
         y = Math.floor((i * 32) / m.width) * 32;
-      ground.draw(m.tilesets[tile - 1]!.name, x, y);
+      const name = m.tilesets[tile - 1]!.name as keyof typeof manifest.tilesets;
+      const { width, height } = manifest.tilesets[name];
+      // Quadro pela posição no mundo, para a textura grande continuar entre células vizinhas.
+      ground.drawFrame(name, ((y % height) * width) / 1024 + (x % width) / 32, x, y);
       if ((tile === 1 || tile === 4) && (i * 73) % 137 < 10) ground.draw('flowers', x, y);
     }
     if (inside) {

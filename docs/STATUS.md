@@ -1,5 +1,12 @@
 # Status
 
+## Tilesets v2 no chão · 28/12/2026
+
+- Grama, terra e bosque de `../aether-art-t1c/v2` (256×256, gerados por IA no Antigravity) substituem os de 32×32. `WorldScene` escolhe o quadro de 32 px pela posição no mundo. Mapas, coordenadas e colisões não mudaram. Os três geradores antigos saíram de `generate_environment.py` para não sobrescrever a arte nova.
+- Capturas em [vila 1280×720](screenshots/tiles-town.png) e [bosque 873×393](screenshots/tiles-forest.png), sem erros no console.
+- `npm run check` passou (15 testes e build). `npm run test:e2e` teve 12 aprovados, 4 ignorados e 2 falhas em `quest.spec.ts:86` (desktop e celular). A mesma falha ocorre em 7bf84fa, sem esta mudança. O teste ainda não foi ajustado ou corrigido.
+- Limitações: as bordas entre terra e grama são retas, sem peças de transição. Árvores, casas e flores continuam no estilo anterior. Os JSON do Tiled ainda declaram tiles de 32×32, então o editor mostra só o primeiro quadro.
+
 ## Rotação e área visível · 27/12/2026
 
 - Reproduzido em produção no Chromium emulado. Ao girar de retrato para paisagem, o canvas permanecia em 393×873 dentro de 873×393. A página agora sincroniza o Phaser RESIZE com visualViewport na abertura, na rotação e nas mudanças de tamanho. A câmera cobre a tela também nos interiores. Mantidos viewport-fit=cover e os recuos de segurança do HUD e dos controles.

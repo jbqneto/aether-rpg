@@ -1,7 +1,7 @@
 """Deterministic generator for seamless 32x32 tilesets and 3/4 top-down props.
 
 Outputs:
-  public/assets/tilesets/{grass,dirt,wood,forest}.png (32x32 RGBA seamless)
+  public/assets/tilesets/wood.png (32x32 RGBA seamless)
   public/assets/props/{tree,rock,herb,well,table,bed,herbalist,inn,gate}.png
 """
 
@@ -23,84 +23,6 @@ from pixel_lib import (
 
 def p_noise(x: int, y: int, period: int, seed: int) -> float:
     return hash2d(x % period, y % period, seed)
-
-
-def generate_grass_tile() -> Canvas:
-    c = Canvas(32, 32)
-    base = hex_rgba("#5E7A45")
-    dark = hex_rgba("#4B6437")
-    mid = hex_rgba("#6A874D")
-    light = hex_rgba("#829D5B")
-    tip = hex_rgba("#9CB46C")
-
-    for y in range(32):
-        for x in range(32):
-            # Soft isotropic organic noise (no diagonal banding)
-            w = (
-                math.sin((x / 32.0) * math.tau * 2 + 0.4) * 0.10
-                + math.sin((y / 32.0) * math.tau * 2 + 1.1) * 0.10
-            )
-            n = p_noise(x, y, 32, 11)
-            n2 = p_noise(x // 2, y // 2, 16, 19)
-            v = w + (n - 0.5) * 0.48 + (n2 - 0.5) * 0.30
-            if v < -0.25:
-                c.set(x, y, dark, blend=False)
-            elif v > 0.27:
-                c.set(x, y, light, blend=False)
-            elif v > 0.05:
-                c.set(x, y, mid, blend=False)
-            else:
-                c.set(x, y, base, blend=False)
-
-    # Seamless grass blade tufts
-    tufts = [
-        (4, 6), (19, 4), (27, 13), (10, 17), (22, 23),
-        (5, 27), (15, 10), (30, 29), (1, 19), (13, 28),
-    ]
-    for tx, ty in tufts:
-        c.set(tx, ty, dark, wrap=True)
-        c.set(tx - 1, ty - 1, light, wrap=True)
-        c.set(tx, ty - 2, tip, wrap=True)
-        c.set(tx + 1, ty - 1, mid, wrap=True)
-
-    return c
-
-
-def generate_dirt_tile() -> Canvas:
-    c = Canvas(32, 32)
-    base = hex_rgba("#9A7B56")
-    dark = hex_rgba("#7B5E3F")
-    mid = hex_rgba("#A88963")
-    light = hex_rgba("#BA9C75")
-    pebble = hex_rgba("#80888A")
-    pebble_hi = hex_rgba("#ABB3B2")
-
-    for y in range(32):
-        for x in range(32):
-            w = (
-                math.sin((x / 32.0) * math.tau * 2 + 0.5) * 0.08
-                + math.cos((y / 32.0) * math.tau * 2 - 0.4) * 0.08
-            )
-            n = p_noise(x, y, 32, 23)
-            n2 = p_noise(x // 2, y // 2, 16, 29)
-            v = w + (n - 0.5) * 0.50 + (n2 - 0.5) * 0.28
-            if v < -0.24:
-                c.set(x, y, dark, blend=False)
-            elif v > 0.28:
-                c.set(x, y, light, blend=False)
-            elif v > 0.06:
-                c.set(x, y, mid, blend=False)
-            else:
-                c.set(x, y, base, blend=False)
-
-    # Small pebbles wrapped seamlessly
-    pebbles = [(6, 5), (21, 9), (12, 19), (28, 22), (4, 26), (17, 29), (30, 3)]
-    for px, py in pebbles:
-        c.set(px, py, pebble, wrap=True)
-        c.set(px + 1, py, dark, wrap=True)
-        c.set(px, py - 1, pebble_hi, wrap=True)
-
-    return c
 
 
 def generate_wood_tile() -> Canvas:
@@ -145,45 +67,6 @@ def generate_wood_tile() -> Canvas:
         for ny in (row_idx * plank_h + 2, row_idx * plank_h + 6):
             c.set(jx - 2, ny, nail, wrap=True)
             c.set(jx + 2, ny, nail, wrap=True)
-
-    return c
-
-
-def generate_forest_tile() -> Canvas:
-    c = Canvas(32, 32)
-    base = hex_rgba("#3D553B")
-    dark = hex_rgba("#2B3E2B")
-    mid = hex_rgba("#4A6644")
-    moss = hex_rgba("#5B784E")
-    leaf_rust = hex_rgba("#7D5B3C")
-
-    for y in range(32):
-        for x in range(32):
-            w = (
-                math.sin((x / 32.0) * math.tau * 2 + 1.2) * 0.09
-                + math.cos((y / 32.0) * math.tau * 2 + 0.3) * 0.09
-            )
-            n = p_noise(x, y, 32, 67)
-            n2 = p_noise(x // 2, y // 2, 16, 73)
-            v = w + (n - 0.5) * 0.48 + (n2 - 0.5) * 0.28
-            if v < -0.23:
-                c.set(x, y, dark, blend=False)
-            elif v > 0.25:
-                c.set(x, y, moss, blend=False)
-            elif v > 0.04:
-                c.set(x, y, mid, blend=False)
-            else:
-                c.set(x, y, base, blend=False)
-
-    # Moss clusters & subtle fallen autumn-brown specks
-    specks = [(5, 8), (14, 4), (25, 11), (8, 22), (20, 26), (29, 28), (17, 15)]
-    for sx, sy in specks:
-        c.set(sx, sy, leaf_rust, wrap=True)
-        c.set(sx + 1, sy, dark, wrap=True)
-    for mx, my in [(2, 15), (12, 27), (26, 4), (21, 18)]:
-        c.set(mx, my, moss, wrap=True)
-        c.set(mx + 1, my - 1, scale_color(moss, 1.15), wrap=True)
-        c.set(mx, my + 1, dark, wrap=True)
 
     return c
 
@@ -694,10 +577,7 @@ def generate_all_environment(out_root: str) -> None:
     os.makedirs(props_dir, exist_ok=True)
 
     tiles = {
-        "grass.png": generate_grass_tile,
-        "dirt.png": generate_dirt_tile,
         "wood.png": generate_wood_tile,
-        "forest.png": generate_forest_tile,
     }
     for fname, fn in tiles.items():
         tile = fn()

@@ -4,7 +4,7 @@
   "license": "Original artwork for this project. No third-party artwork.",
   "generation": {
     "method": "deterministic-local-python-pixel-art",
-    "externalServicesUsed": false,
+    "externalServicesUsed": true,
     "runtimeGeneration": false,
     "scripts": [
       "scripts/assets/pixel_lib.py",
@@ -88,14 +88,16 @@
   "tilesets": {
     "grass": {
       "file": "tilesets/grass.png",
-      "width": 32,
-      "height": 32,
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/save_v2_asset.py",
+      "width": 256,
+      "height": 256,
       "seamless": true
     },
     "dirt": {
       "file": "tilesets/dirt.png",
-      "width": 32,
-      "height": 32,
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/save_v2_asset.py",
+      "width": 256,
+      "height": 256,
       "seamless": true
     },
     "wood": {
@@ -106,8 +108,9 @@
     },
     "forest": {
       "file": "tilesets/forest.png",
-      "width": 32,
-      "height": 32,
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/save_v2_asset.py",
+      "width": 256,
+      "height": 256,
       "seamless": true
     }
   },
