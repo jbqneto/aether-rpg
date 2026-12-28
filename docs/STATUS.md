@@ -1,5 +1,13 @@
 # Status
 
+## Integração visual v2, etapas 1 a 4 · 28/12/2026
+
+- Árvores, casa de Maela, pousada frontal, poço e cercas v2, com `scale` e `shadow` por peça no manifesto. Objetos altos ficam translúcidos ao cobrir o herói. Personagens antigos mantêm filtragem de pixel art até serem substituídos.
+- `src/game/scenes/ground.ts` pinta o chão uma vez por mapa, com caminhos de borda irregular e calçada circular na praça.
+- HUD com retrato, barras numeradas, ícones de ação e retratos de Maela e Tomas nos diálogos. Falta o retrato de Iren.
+- Canteiro, lanternas e barris estão no manifesto e aguardam posição nos mapas.
+- Cada etapa passou em `npm run check` (16 testes e build) e no e2e completo (14 aprovados, 4 ignorados por perfil), em cópia isolada do commit mais os arquivos da etapa. Capturas inspecionadas em 1280×720, 873×393 e 740×320. Sem teste em celular físico.
+
 ## Intenção ao atravessar portais · 28/12/2026
 
 - A troca automática de mapa agora exige 0,5 s andando em direção à porta, em todos os portais. Passar de lado não conta. O botão Interagir continua imediato. Corrige a entrada involuntária na pousada introduzida em 7bf84fa.

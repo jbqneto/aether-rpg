@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from 'react';
 import type { PointerEvent } from 'react';
+import { art } from './art';
 import type { MobileInputStrategy } from '../game/adapters/MobileInputStrategy';
 
 const RADIUS = 40;
@@ -70,11 +71,12 @@ export function MobileControls({ strategy }: { strategy: MobileInputStrategy }) 
         <span className="joystick-knob" style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
       </div>
       <div className="actions">
-        <button className="action-button" onClick={() => strategy.action()}>
-          Interagir
+        <button className="action-button" aria-label="Interagir" onClick={() => strategy.action()}>
+          <img src={art('interact')} alt="" draggable={false} />
         </button>
         <button
           className="action-button"
+          aria-label="Defender"
           onPointerDown={(e) => {
             if (guard.current !== null) return;
             guard.current = e.pointerId;
@@ -92,16 +94,17 @@ export function MobileControls({ strategy }: { strategy: MobileInputStrategy }) 
             if (guard.current === null) strategy.defend(false);
           }}
         >
-          Defender
+          <img src={art('defend')} alt="" draggable={false} />
         </button>
         <button
           className="action-button"
+          aria-label="Atacar"
           onPointerDown={() => strategy.attack()}
           onClick={(e) => {
             if (!e.detail) strategy.attack();
           }}
         >
-          Atacar
+          <img src={art('attack')} alt="" draggable={false} />
         </button>
       </div>
     </div>

@@ -196,17 +196,16 @@
     },
     "inn": {
       "file": "props/inn.png",
-      "width": 192,
-      "height": 160,
+      "source": "ai-generated-original, aether-art-t1c/v2",
+      "width": 352,
+      "height": 320,
       "pivot": {
-        "x": 96,
-        "y": 152
+        "x": 176,
+        "y": 300
       },
-      "doorCenter": {
-        "x": 96,
-        "y": 146
-      },
-      "category": "building"
+      "scale": 0.58,
+      "category": "building",
+      "shadow": 190
     },
     "gate": {
       "file": "props/gate.png",
@@ -269,6 +268,45 @@
       "scale": 0.65,
       "category": "foliage",
       "shadow": 60
+    },
+    "herb-bed": {
+      "file": "props/herb-bed.png",
+      "source": "ai-generated-original, aether-art-t1c/v2",
+      "width": 192,
+      "height": 160,
+      "pivot": {
+        "x": 96,
+        "y": 144
+      },
+      "scale": 0.5,
+      "category": "town",
+      "shadow": 0
+    },
+    "lantern": {
+      "file": "props/lantern.png",
+      "source": "ai-generated-original, aether-art-t1c/v2",
+      "width": 73,
+      "height": 300,
+      "pivot": {
+        "x": 36,
+        "y": 294
+      },
+      "scale": 0.27,
+      "category": "town",
+      "shadow": 18
+    },
+    "barrels": {
+      "file": "props/barrels.png",
+      "source": "ai-generated-original, aether-art-t1c/v2",
+      "width": 160,
+      "height": 187,
+      "pivot": {
+        "x": 80,
+        "y": 177
+      },
+      "scale": 0.32,
+      "category": "town",
+      "shadow": 46
     }
   },
   "humans": [
@@ -282,5 +320,31 @@
     "maps/forest.json",
     "maps/inn.json",
     "maps/herbalist-house.json"
-  ]
+  ],
+  "ui": {
+    "attack": {
+      "file": "ui/attack.png",
+      "source": "ai-generated-original, aether-art-t1c/v2"
+    },
+    "defend": {
+      "file": "ui/defend.png",
+      "source": "ai-generated-original, aether-art-t1c/v2"
+    },
+    "interact": {
+      "file": "ui/interact.png",
+      "source": "ai-generated-original, aether-art-t1c/v2"
+    },
+    "maela": {
+      "file": "ui/maela.png",
+      "source": "ai-generated-original, aether-art-t1c/v2"
+    },
+    "tomas": {
+      "file": "ui/tomas.png",
+      "source": "ai-generated-original, aether-art-t1c/v2"
+    },
+    "hero": {
+      "file": "ui/hero.png",
+      "source": "ai-generated-original, aether-art-t1c/v2"
+    }
+  }
 }

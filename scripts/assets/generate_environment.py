@@ -2,7 +2,7 @@
 
 Outputs:
   public/assets/tilesets/wood.png (32x32 RGBA seamless)
-  public/assets/props/{rock,herb,table,bed,inn,gate}.png
+  public/assets/props/{rock,herb,table,bed,gate}.png
 """
 
 from __future__ import annotations
@@ -237,82 +237,6 @@ def draw_window(s: Canvas, x: int, y: int, w: int, h: int, frame: RGBA, glow: RG
     s.line(x + 2, y + h // 2, x + w - 3, y + h // 2, frame)
 
 
-def generate_inn_house() -> Canvas:
-    """192x160 village inn, central door & base center at x=96, y=152."""
-    c = Canvas(192, 160)
-    s = Canvas(192, 160)
-
-    wall = hex_rgba("#CEBFA0")
-    wall_sh = hex_rgba("#9B8A6D")
-    timber = hex_rgba("#61402A")
-    timber_sh = hex_rgba("#3D2719")
-    stone = hex_rgba("#6C767D")
-    stone_sh = hex_rgba("#434C52")
-    roof = hex_rgba("#485B6E")
-    roof_hi = hex_rgba("#6B8296")
-    roof_sh = hex_rgba("#2B3845")
-    door = hex_rgba("#6B4226")
-    door_hi = hex_rgba("#92603C")
-    glow = hex_rgba("#EAB95A")
-    glow_hi = hex_rgba("#FFF2BA")
-    amber = hex_rgba("#B87E36")
-
-    c.rect(12, 146, 168, 12, (16, 22, 18, 84))
-
-    # Stone foundation
-    s.rect(16, 134, 160, 16, stone)
-    for sx in range(16, 176, 16):
-        s.line(sx, 134, sx, 150, stone_sh)
-    s.line(16, 142, 176, 142, stone_sh)
-
-    # Two-story plaster front
-    s.rect(16, 70, 160, 64, wall)
-    s.rect(16, 70, 160, 6, wall_sh)
-    # Timber framing beams
-    for tx in (16, 56, 130, 170):
-        s.rect(tx, 70, 6, 64, timber)
-    s.rect(16, 98, 160, 5, timber)
-    s.rect(16, 130, 160, 4, timber_sh)
-
-    # Upper windows
-    draw_window(s, 30, 78, 20, 18, timber_sh, glow, glow_hi)
-    draw_window(s, 86, 78, 20, 18, timber_sh, glow, glow_hi)
-    draw_window(s, 142, 78, 20, 18, timber_sh, glow, glow_hi)
-
-    # Lower windows
-    draw_window(s, 28, 108, 22, 20, timber_sh, glow, glow_hi)
-    draw_window(s, 142, 108, 22, 20, timber_sh, glow, glow_hi)
-
-    # Central double door at x=96
-    s.rect(76, 104, 40, 44, timber_sh)
-    s.rect(79, 107, 34, 39, door)
-    s.rect(79, 107, 34, 3, door_hi)
-    s.line(96, 107, 96, 146, timber_sh)
-    s.rect(92, 126, 2, 3, glow)
-    s.rect(98, 126, 2, 3, glow)
-    # Porch step
-    s.rect(70, 146, 52, 6, stone_sh)
-    s.rect(72, 146, 48, 2, stone)
-
-    # Hanging blank wooden signboard (no text) & warm lantern beside door
-    s.line(120, 106, 132, 106, timber_sh)
-    s.rect(121, 108, 12, 10, timber_sh)
-    s.rect(122, 109, 10, 8, amber)
-    s.rect(68, 110, 5, 7, timber_sh)
-    s.rect(69, 112, 3, 4, glow_hi)
-
-    # Wide chimney
-    s.rect(134, 14, 20, 32, stone)
-    s.rect(132, 12, 24, 5, stone_sh)
-
-    # Steep blue-grey shingled roof
-    draw_shingled_roof(s, 8, 24, 184, 70, 22, roof, roof_hi, roof_sh)
-
-    s.add_outline(selective_darken=0.38)
-    c.blit(s, 0, 0, blend=True)
-    return c
-
-
 def generate_gate_prop() -> Canvas:
     """128x128 village-to-forest stone & timber archway gate, base center (64, 116)."""
     c = Canvas(128, 128)
@@ -390,7 +314,6 @@ def generate_all_environment(out_root: str) -> None:
         "herb.png": generate_herb_prop,
         "table.png": generate_table_prop,
         "bed.png": generate_bed_prop,
-        "inn.png": generate_inn_house,
         "gate.png": generate_gate_prop,
     }
     for fname, fn in props.items():

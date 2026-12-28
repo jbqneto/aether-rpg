@@ -5,10 +5,31 @@ import { MobileInputStrategy } from '../game/adapters/MobileInputStrategy';
 import { createGame } from '../game/game';
 import { names } from '../game/content/world';
 import { MobileControls } from '../ui/MobileControls';
+import { art } from '../ui/art';
 import { useDevice } from './useDevice';
 import { useSessionStore } from './sessionStore';
 
 function shellElement(host: HTMLDivElement | null): HTMLElement { return host?.parentElement ?? document.documentElement; }
+
+const portraits: Record<string, string> = { Maela: 'maela', Tomas: 'tomas' };
+const hotkeys = [
+  ['interact', 'Interagir', 'E'],
+  ['defend', 'Defender', 'Shift'],
+  ['attack', 'Atacar', 'Espaço']
+] as const;
+
+function Bar({ kind, label, value, max, text }: {
+  kind: string; label: string; value: number; max: number; text?: string;
+}) {
+  return (
+    <div className={'bar ' + kind} role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemax={max}>
+      <i style={{ width: Math.min(100, (100 * value) / max) + '%' }} />
+      <span>
+        {label} <b>{text ?? value + '/' + max}</b>
+      </span>
+    </div>
+  );
+}
 
 export function App() {
   const host = useRef<HTMLDivElement>(null);
@@ -106,25 +127,19 @@ export function App() {
           </span>
           {hud && (
             <header className="game-header">
-              <section className="stats">
-                <strong>Aventureiro · Nv. {hud.level}</strong>
-                <label>
-                  Vida <progress max={100} value={hud.hp} /> {hud.hp}
-                </label>
-                <label>
-                  {hud.guard ? 'Guarda' : 'Vigor'} <progress max={100} value={hud.stamina} />{' '}
-                  {hud.stamina}
-                </label>
-                <label>
-                  XP <progress max={hud.next || 1} value={hud.next ? hud.xp : 1} />{' '}
-                  {hud.next ? hud.xp + '/' + hud.next : 'Máx.'}
-                </label>
-              </section>
-              <section className="tracker">
-                <strong>{names[hud.area]}</strong>
-                <span>{hud.objective}</span>
-                <div>
-                  {hud.coins} moedas ·{' '}
+              <section className="stats" aria-label="Aventureiro">
+                <div className="portrait">
+                  <img src={art('hero')} alt="" />
+                  <b>Nv. {hud.level}</b>
+                </div>
+                <div className="bars">
+                  <Bar kind="hp" label="Vida" value={hud.hp} max={100} />
+                  <Bar kind="vigor" label={hud.guard ? 'Guarda' : 'Vigor'} value={hud.stamina} max={100} />
+                  <Bar kind="xp" label="XP" value={hud.next ? hud.xp : 1} max={hud.next || 1}
+                    text={hud.next ? hud.xp + '/' + hud.next : 'Máx.'} />
+                </div>
+                <div className="purse">
+                  <span className="coins">{hud.coins} moedas</span>
                   <button
                     disabled={!!dialog || !hud.potions || hud.hp >= 100 || !hud.hp}
                     onClick={(e) => {
@@ -133,9 +148,13 @@ export function App() {
                     }}
                   >
                     Tônico ×{hud.potions}
-                    {!device.mobile && ' [H]'}
+                    {!device.mobile && <kbd>H</kbd>}
                   </button>
                 </div>
+              </section>
+              <section className="tracker">
+                <strong>{names[hud.area]}</strong>
+                <span>{hud.objective}</span>
                 {hud.warning && <span role="alert">{hud.warning}</span>}
               </section>
             </header>
@@ -143,6 +162,7 @@ export function App() {
           {dialog ? (
             <div className="veil">
               <section role="dialog" aria-modal="true" aria-label={dialog.speaker}>
+                {portraits[dialog.speaker] && <img src={art(portraits[dialog.speaker]!)} alt="" />}
                 <strong>{dialog.speaker}</strong>
                 <p>{dialog.text}</p>
                 <button autoFocus onClick={() => input.reply('yes')}>
@@ -155,15 +175,30 @@ export function App() {
             <>
               {(hud?.prompt || hud?.notice) && (
                 <div className="prompt" role="status">
-                  {hud.prompt ? (device.mobile ? 'Interagir' : 'E') + ' · ' + hud.prompt : hud.notice}
+                  {hud.prompt ? (
+                    <>
+                      {device.mobile ? <img src={art('interact')} alt="" /> : <kbd>E</kbd>}
+                      {hud.prompt}
+                    </>
+                  ) : (
+                    hud.notice
+                  )}
                 </div>
               )}
               {device.mobile ? (
                 <MobileControls strategy={mobile} />
               ) : (
-                <footer className="control-hint">
-                  WASD / setas · Mover　 E · Interagir　 Espaço · Atacar　 Shift · Defender
-                </footer>
+                <>
+                  <footer className="control-hint">WASD ou setas para andar</footer>
+                  <div className="hotkeys">
+                    {hotkeys.map(([icon, label, key]) => (
+                      <span key={icon}>
+                        <img src={art(icon)} alt={label} title={label} />
+                        <kbd>{key}</kbd>
+                      </span>
+                    ))}
+                  </div>
+                </>
               )}
             </>
           )}
