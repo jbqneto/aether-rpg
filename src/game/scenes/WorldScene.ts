@@ -16,6 +16,15 @@ import manifest from '../../../public/assets/manifest.json';
 const people = [hero, maela, tomas, iren, sprout, hound];
 const base = import.meta.env.BASE_URL + 'assets/';
 type Picture = Phaser.GameObjects.Image;
+type Prop = {
+  file: string;
+  width: number;
+  height: number;
+  pivot: { x: number; y: number };
+  scale?: number;
+  shadow?: number;
+};
+const props: Record<string, Prop> = manifest.props;
 
 export class WorldScene extends Phaser.Scene {
   private session?: Session;
@@ -23,6 +32,7 @@ export class WorldScene extends Phaser.Scene {
   private player!: Picture;
   private npc?: Picture;
   private enemies: Picture[] = [];
+  private tall: Picture[] = [];
   private plants = new Map<string, Picture>();
   private shadows!: Phaser.GameObjects.Graphics;
   private effects!: Phaser.GameObjects.Graphics;
@@ -51,9 +61,13 @@ export class WorldScene extends Phaser.Scene {
     }
     for (const [key, item] of Object.entries(manifest.tilesets))
       this.load.spritesheet(key, base + item.file, { frameWidth: 32, frameHeight: 32 });
-    for (const [key, item] of Object.entries(manifest.props)) this.load.image(key, base + item.file);
+    for (const [key, item] of Object.entries(props)) this.load.image(key, base + item.file);
   }
   create() {
+    // Os personagens ainda são pixel art; os cenários v2 usam filtragem suave.
+    for (const sheet of people)
+      for (const key of Object.keys(sheet.actions))
+        this.textures.get(sheet.id + key).setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.saves.load().then(
       (p) => this.startSession(p),
       () => {
@@ -86,6 +100,14 @@ export class WorldScene extends Phaser.Scene {
       .setOrigin(0.5, 76 / 96)
       .setDepth(y);
   }
+  private prop(type: string, x: number, y: number) {
+    const { width, height, pivot, scale = 1 } = props[type]!;
+    return this.add
+      .image(x, y, type)
+      .setOrigin(pivot.x / width, pivot.y / height)
+      .setScale(scale)
+      .setDepth(y - 5);
+  }
   private drawMap() {
     const { p, fight } = this.session!;
     this.children.removeAll(true);
@@ -110,17 +132,21 @@ export class WorldScene extends Phaser.Scene {
       ground.draw('rug', 168, 288);
     } else if (p.area === 'town') {
       for (let x = 0; x < m.width; x += 64) {
-        if (x < 448 || x >= 576) ground.draw('fence', x, 54);
-        ground.draw('fence', x, 625);
+        if (x < 448 || x >= 576) this.prop('fence', x + 32, 94);
+        this.prop('fence', x + 32, 665);
       }
     }
+    this.tall = [];
+    const shade = this.make.graphics().fillStyle(0x17352f, 0.28);
     for (const o of m.props) {
-      const meta = manifest.props[o.type as keyof typeof manifest.props];
-      this.add
-        .image(o.x, o.y, o.type)
-        .setOrigin(meta.pivot.x / meta.width, meta.pivot.y / meta.height)
-        .setDepth(o.y - 5);
+      const type = o.type === 'tree' && p.area === 'forest' ? 'tree-forest' : o.type;
+      const { shadow } = props[type]!;
+      if (shadow) shade.fillEllipse(o.x, o.y - 3, shadow * 1.15, Math.min(shadow * 0.4, 34));
+      const image = this.prop(type, o.x, o.y);
+      if (image.displayHeight > 100) this.tall.push(image);
     }
+    ground.draw(shade);
+    shade.destroy();
     for (const o of m.objects) {
       if (o.type === 'npc') this.npc = this.figure(o.x, o.y, o.name);
       if (o.type === 'herb')
@@ -165,6 +191,14 @@ export class WorldScene extends Phaser.Scene {
     const g = this.effects.clear(),
       t = c.elapsed;
     const player = this.player.setPosition(p.x, p.y);
+    for (const o of this.tall) {
+      const hidden =
+        p.y < o.depth &&
+        p.y > o.y - o.displayHeight * o.originY + 12 &&
+        Math.abs(p.x - o.x) < o.displayWidth * 0.42;
+      const alpha = hidden ? 0.45 : 1;
+      if (o.alpha !== alpha) o.setAlpha(alpha);
+    }
     this.shadows.clear().fillStyle(0x151d1a, 0.36);
     const action = c.dead
       ? 'death'

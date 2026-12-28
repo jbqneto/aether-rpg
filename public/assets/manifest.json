@@ -117,13 +117,16 @@
   "props": {
     "tree": {
       "file": "props/tree.png",
-      "width": 96,
-      "height": 128,
+      "source": "ai-generated-original, aether-art-t1c/v2",
+      "width": 192,
+      "height": 224,
       "pivot": {
-        "x": 48,
-        "y": 118
+        "x": 96,
+        "y": 206
       },
-      "category": "foliage"
+      "scale": 0.65,
+      "category": "foliage",
+      "shadow": 66
     },
     "rock": {
       "file": "props/rock.png",
@@ -147,13 +150,16 @@
     },
     "well": {
       "file": "props/well.png",
-      "width": 64,
-      "height": 64,
+      "source": "ai-generated-original, aether-art-t1c/v2",
+      "width": 160,
+      "height": 192,
       "pivot": {
-        "x": 32,
-        "y": 54
+        "x": 80,
+        "y": 174
       },
-      "category": "town"
+      "scale": 0.5,
+      "category": "town",
+      "shadow": 66
     },
     "table": {
       "file": "props/table.png",
@@ -177,17 +183,16 @@
     },
     "herbalist": {
       "file": "props/herbalist.png",
-      "width": 192,
-      "height": 160,
+      "source": "ai-generated-original, aether-art-t1c/v2",
+      "width": 320,
+      "height": 288,
       "pivot": {
-        "x": 96,
-        "y": 152
+        "x": 160,
+        "y": 272
       },
-      "doorCenter": {
-        "x": 96,
-        "y": 146
-      },
-      "category": "building"
+      "scale": 0.62,
+      "category": "building",
+      "shadow": 184
     },
     "inn": {
       "file": "props/inn.png",
@@ -224,12 +229,15 @@
     },
     "fence": {
       "file": "props/fence.png",
-      "width": 64,
-      "height": 40,
+      "source": "ai-generated-original, aether-art-t1c/v2",
+      "width": 128,
+      "height": 96,
       "pivot": {
-        "x": 32,
-        "y": 40
-      }
+        "x": 64,
+        "y": 84
+      },
+      "scale": 0.52,
+      "category": "town"
     },
     "rug": {
       "file": "props/rug.png",
@@ -248,6 +256,19 @@
         "x": 16,
         "y": 32
       }
+    },
+    "tree-forest": {
+      "file": "props/tree-forest.png",
+      "source": "ai-generated-original, aether-art-t1c/v2",
+      "width": 192,
+      "height": 240,
+      "pivot": {
+        "x": 96,
+        "y": 222
+      },
+      "scale": 0.65,
+      "category": "foliage",
+      "shadow": 60
     }
   },
   "humans": [

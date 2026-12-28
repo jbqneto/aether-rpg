@@ -2,7 +2,7 @@
 
 Outputs:
   public/assets/tilesets/wood.png (32x32 RGBA seamless)
-  public/assets/props/{tree,rock,herb,well,table,bed,herbalist,inn,gate}.png
+  public/assets/props/{rock,herb,table,bed,inn,gate}.png
 """
 
 from __future__ import annotations
@@ -71,73 +71,6 @@ def generate_wood_tile() -> Canvas:
     return c
 
 
-def generate_tree_prop() -> Canvas:
-    """96x128 original oak/moss forest tree, base center (48, 118)."""
-    c = Canvas(96, 128)
-    s = Canvas(96, 128)
-
-    bark = hex_rgba("#6B4A35")
-    bark_hi = hex_rgba("#8A6247")
-    bark_sh = hex_rgba("#412B1E")
-    leaf_dark = hex_rgba("#2B412D")
-    leaf_mid = hex_rgba("#496840")
-    leaf_moss = hex_rgba("#68874B")
-    leaf_hi = hex_rgba("#96B265")
-
-    # Soft ground shadow
-    c.ellipse(48, 114, 34, 11, (16, 26, 20, 88))
-
-    # Gnarled roots & trunk
-    def bark_shade(xx: int, yy: int, dx: float, dy: float, base: RGBA) -> RGBA:
-        grain = math.sin(xx * 0.9) * 0.16
-        v = -(dx * 0.6 + dy * 0.3) + grain + (hash2d(xx, yy, 5) - 0.5) * 0.1
-        if v > 0.30:
-            return bark_hi
-        if v < -0.22:
-            return bark_sh
-        return base
-
-    # Roots splayed at base center (48, 118)
-    for ox, oy, rx in [(-14, 116, 8), (-6, 119, 6), (6, 119, 6), (14, 116, 8)]:
-        s.capsule(48, 102, 48 + ox, oy, 4.0, bark, shade_fn=bark_shade)
-    s.capsule(48, 66, 48, 114, 10.5, bark, shade_fn=bark_shade)
-    # Moss creeping up trunk base
-    s.ellipse(43, 108, 4.5, 5.5, leaf_mid)
-    s.ellipse(53, 103, 3.8, 4.5, leaf_moss)
-
-    # Layered 3/4 canopy lobes (back-dark to front-bright)
-    lobes = [
-        (48, 62, 36, 24, leaf_dark),
-        (28, 56, 20, 17, leaf_dark),
-        (68, 56, 20, 17, leaf_dark),
-        (34, 42, 22, 18, leaf_mid),
-        (62, 42, 22, 18, leaf_mid),
-        (48, 34, 26, 20, leaf_mid),
-        (48, 52, 28, 18, leaf_mid),
-        (32, 36, 15, 12, leaf_moss),
-        (58, 36, 15, 12, leaf_moss),
-        (46, 26, 18, 13, leaf_moss),
-        (40, 22, 12, 8, leaf_hi),
-        (54, 27, 9, 6, leaf_hi),
-        (28, 34, 8, 6, leaf_hi),
-    ]
-    for lx, ly, rx, ry, col in lobes:
-        def lshade(xx: int, yy: int, dx: float, dy: float, base: RGBA, col=col) -> RGBA:
-            n = (hash2d(xx, yy, 13) - 0.5) * 0.25
-            v = -(dx * 0.45 + dy * 0.65) + n
-            if v > 0.45 and col != leaf_dark:
-                return mix_color(col, leaf_hi, 0.65)
-            if v < -0.35:
-                return mix_color(col, leaf_dark, 0.65)
-            return col
-
-        s.ellipse(lx, ly, rx, ry, col, shade_fn=lshade)
-
-    s.add_outline(selective_darken=0.36)
-    c.blit(s, 0, 0, blend=True)
-    return c
-
-
 def generate_rock_prop() -> Canvas:
     """64x48 mossy blue-grey boulder cluster, base center (32, 40)."""
     c = Canvas(64, 48)
@@ -194,58 +127,6 @@ def generate_herb_prop() -> Canvas:
     for bx, by in [(16, 9), (11, 11), (21, 11)]:
         s.ellipse(bx, by, 2.4, 2.6, bud)
         s.set(bx, by - 1, bud_core)
-
-    s.add_outline(selective_darken=0.38)
-    c.blit(s, 0, 0, blend=True)
-    return c
-
-
-def generate_well_prop() -> Canvas:
-    """64x64 stone village well with shingled roof, base center (32, 54)."""
-    c = Canvas(64, 64)
-    s = Canvas(64, 64)
-    stone = hex_rgba("#768189")
-    stone_hi = hex_rgba("#A3AEB5")
-    stone_sh = hex_rgba("#464F57")
-    water = hex_rgba("#275663")
-    water_hi = hex_rgba("#52909E")
-    wood = hex_rgba("#7D5636")
-    wood_sh = hex_rgba("#4B321E")
-    roof = hex_rgba("#526478")
-    roof_hi = hex_rgba("#74899E")
-    roof_sh = hex_rgba("#323F4D")
-    rope = hex_rgba("#C2A774")
-
-    c.ellipse(32, 54, 22, 7, (16, 22, 20, 86))
-
-    # Stone cylinder base
-    s.ellipse(32, 48, 17, 8, stone_sh)
-    s.rect(15, 36, 34, 12, stone)
-    for x in range(15, 49, 7):
-        s.line(x, 36, x, 48, stone_sh)
-    s.line(15, 42, 48, 42, stone_sh)
-    s.ellipse(32, 36, 17, 8, stone_hi)
-    s.ellipse(32, 36, 12.5, 5.2, water)
-    s.ellipse(29, 35, 5, 1.8, water_hi)
-
-    # Support posts
-    s.rect(16, 14, 4, 22, wood)
-    s.rect(44, 14, 4, 22, wood)
-    s.rect(19, 14, 1, 22, wood_sh)
-    s.rect(47, 14, 1, 22, wood_sh)
-
-    # Crossbar & hanging rope
-    s.rect(16, 18, 32, 3, wood)
-    s.line(32, 21, 32, 33, rope)
-    s.rect(29, 31, 6, 4, wood_sh)
-
-    # Pitched shingle roof
-    s.polygon([(8, 18), (32, 4), (56, 18)], roof)
-    for ry in range(8, 18, 4):
-        s.line(32 - (ry - 4) * 1.4, ry, 32 + (ry - 4) * 1.4, ry, roof_sh)
-    s.line(9, 18, 32, 4, roof_hi)
-    s.line(32, 4, 55, 18, roof_sh)
-    s.rect(10, 17, 44, 2, wood_sh)
 
     s.add_outline(selective_darken=0.38)
     c.blit(s, 0, 0, blend=True)
@@ -354,86 +235,6 @@ def draw_window(s: Canvas, x: int, y: int, w: int, h: int, frame: RGBA, glow: RG
     s.rect(x + 3, y + 3, (w - 6) // 2, (h - 6) // 2, glow_hi)
     s.line(x + w // 2, y + 2, x + w // 2, y + h - 3, frame)
     s.line(x + 2, y + h // 2, x + w - 3, y + h // 2, frame)
-
-
-def generate_herbalist_house() -> Canvas:
-    """192x160 herbalist cottage, central door & base center at x=96, y=152."""
-    c = Canvas(192, 160)
-    s = Canvas(192, 160)
-
-    wall = hex_rgba("#D6C7A9")
-    wall_sh = hex_rgba("#A89678")
-    timber = hex_rgba("#6E4B32")
-    timber_sh = hex_rgba("#462E1D")
-    stone = hex_rgba("#727C82")
-    stone_sh = hex_rgba("#485157")
-    roof = hex_rgba("#4E6375")
-    roof_hi = hex_rgba("#758C9E")
-    roof_sh = hex_rgba("#2F3D4A")
-    door = hex_rgba("#7A4E2E")
-    door_hi = hex_rgba("#9E6B44")
-    glow = hex_rgba("#E8BE68")
-    glow_hi = hex_rgba("#FFF0B8")
-    herb = hex_rgba("#5C8547")
-    herb_hi = hex_rgba("#96BA64")
-
-    # Contact shadow
-    c.rect(18, 146, 156, 12, (16, 24, 18, 78))
-
-    # Stone foundation
-    s.rect(24, 134, 144, 16, stone)
-    for sx in range(24, 168, 16):
-        s.line(sx, 134, sx, 150, stone_sh)
-    s.line(24, 142, 168, 142, stone_sh)
-
-    # Plaster walls
-    s.rect(24, 82, 144, 52, wall)
-    s.rect(24, 82, 144, 6, wall_sh)
-    # Timber framing
-    for tx in (24, 62, 126, 162):
-        s.rect(tx, 82, 6, 52, timber)
-    s.rect(24, 108, 144, 4, timber)
-    s.rect(24, 130, 144, 4, timber_sh)
-
-    # Central door centered at x=96
-    s.rect(80, 104, 32, 44, timber_sh)
-    s.rect(83, 107, 26, 39, door)
-    s.rect(83, 107, 26, 3, door_hi)
-    s.line(96, 107, 96, 146, timber_sh)
-    # Door handles & stone step
-    s.rect(92, 126, 2, 3, glow)
-    s.rect(98, 126, 2, 3, glow)
-    s.rect(76, 146, 40, 6, stone_sh)
-    s.rect(78, 146, 36, 2, stone)
-
-    # Warm windows with herb flowerboxes
-    draw_window(s, 36, 98, 22, 22, timber_sh, glow, glow_hi)
-    draw_window(s, 134, 98, 22, 22, timber_sh, glow, glow_hi)
-    for fx in (34, 132):
-        s.rect(fx, 120, 26, 6, timber)
-        s.ellipse(fx + 6, 119, 4, 3, herb)
-        s.ellipse(fx + 13, 118, 5, 3, herb_hi)
-        s.ellipse(fx + 20, 119, 4, 3, herb)
-
-    # Hanging dried herb bundles beside the door
-    for hx in (72, 118):
-        s.line(hx, 108, hx, 114, timber_sh)
-        s.polygon([(hx - 3, 114), (hx + 3, 114), (hx + 4, 124), (hx - 4, 124)], herb)
-        s.set(hx, 119, glow)
-
-    # Small stone chimney on left slope
-    s.rect(40, 24, 18, 32, stone)
-    s.rect(38, 22, 22, 5, stone_sh)
-
-    # Blue-grey shingled roof
-    draw_shingled_roof(s, 12, 34, 180, 82, 34, roof, roof_hi, roof_sh)
-    # Small leafy moss patch on roof
-    s.ellipse(142, 56, 9, 4, herb)
-    s.ellipse(140, 55, 5, 2.5, herb_hi)
-
-    s.add_outline(selective_darken=0.38)
-    c.blit(s, 0, 0, blend=True)
-    return c
 
 
 def generate_inn_house() -> Canvas:
@@ -585,13 +386,10 @@ def generate_all_environment(out_root: str) -> None:
         print(f"[tile] wrote tilesets/{fname} ({tile.width}x{tile.height})")
 
     props = {
-        "tree.png": generate_tree_prop,
         "rock.png": generate_rock_prop,
         "herb.png": generate_herb_prop,
-        "well.png": generate_well_prop,
         "table.png": generate_table_prop,
         "bed.png": generate_bed_prop,
-        "herbalist.png": generate_herbalist_house,
         "inn.png": generate_inn_house,
         "gate.png": generate_gate_prop,
     }

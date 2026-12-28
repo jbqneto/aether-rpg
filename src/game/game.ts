@@ -13,7 +13,7 @@ export function createGame(
     parent,
     backgroundColor: '#172720',
     scale: { mode: Phaser.Scale.RESIZE, expandParent: false, width: '100%', height: '100%' },
-    render: { pixelArt: true, roundPixels: true },
+    render: { antialias: true, roundPixels: true },
     scene: [new WorldScene(input, output)]
   });
 }
