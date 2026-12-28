@@ -39,7 +39,7 @@ export class Session {
   dialogue: Dialogue | null = null;
   notice = '';
   until = 0;
-  private portalLock = 0;
+  private portalHold = 0;
   constructor(readonly p: Progress) {
     this.fight = new Combat(p);
   }
@@ -111,7 +111,7 @@ export class Session {
       Object.assign(p, { area: dest, x: back.x, y: back.y + (dest === 'town' ? 72 : -72) });
       this.fight.dir = dest === 'town' ? 0 : 4;
       this.fight.guard = false;
-      this.portalLock = 0.8;
+      this.portalHold = 0;
       this.message(names[dest], 1.6);
     } else {
       credit(p, o.name);
@@ -147,11 +147,12 @@ export class Session {
     const before = p.level;
     const dead = this.fight.dead;
     this.fight.tick(dt, input.move, input.attack, input.defend);
-    this.portalLock = Math.max(0, this.portalLock - dt);
-    if (!this.portalLock && !this.fight.dead && !this.fight.swing) {
-      const portal = this.near();
-      if (portal?.type === 'portal') this.interact();
-    }
+    // Portas para a vila ficam ao sul; as demais, ao norte. Passar de lado não conta.
+    const portal = this.near();
+    const toward = portal?.type === 'portal' ? input.move.y * (portal.name === 'town' ? 1 : -1) : 0;
+    const entering = toward > Math.abs(input.move.x) && !this.fight.dead && !this.fight.swing;
+    this.portalHold = entering ? this.portalHold + dt : 0;
+    if (this.portalHold >= 0.5) this.interact();
     if (dead && !this.fight.dead) this.message('De volta à praça · Vida restaurada');
     if (p.level > before) this.message('Nível ' + p.level + ' · Vida restaurada');
     if (input.action && !dead && !this.fight.dead && !this.fight.swing) this.interact();

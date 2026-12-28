@@ -2,7 +2,7 @@ import { it, expect } from 'vitest';
 import { newGame, credit, deliver, drink, earn, valid } from '../../src/game/domain/progress';
 import { Combat } from '../../src/game/domain/combat';
 import { envelope, restore } from '../../src/game/application/save';
-import { costs, free, maps, spawns, species, type Species } from '../../src/game/content/world';
+import { costs, free, maps, spawns, species, type Area, type Species } from '../../src/game/content/world';
 import { Session } from '../../src/game/application/session';
 import { InputBuffer } from '../../src/game/application/input';
 
@@ -142,4 +142,23 @@ it('stops at a live enemy and can strike immediately after releasing guard', () 
   c.tick(0.05, stop, true, false);
   expect(c.swing).toBeGreaterThan(0);
   expect(c.guard).toBe(false);
+});
+
+it('switches maps only after walking toward a portal for half a second', () => {
+  const walk = (area: Area, x: number, y: number, move: { x: number; y: number }, seconds: number) => {
+    const s = new Session({ ...newGame(), area, x, y });
+    const input = { ...new InputBuffer().read(), move };
+    for (let i = 0; i < Math.round(seconds * 50); i++) s.tick(0.02, input);
+    return s.p.area;
+  };
+  const up = { x: 0, y: -1 },
+    down = { x: 0, y: 1 };
+  expect(walk('town', 740, 350, { x: 1, y: 0 }, 0.7)).toBe('town');
+  expect(walk('town', 800, 350, { x: 0, y: 0 }, 2)).toBe('town');
+  expect(walk('town', 800, 380, up, 0.4)).toBe('town');
+  expect(walk('town', 800, 380, up, 0.6)).toBe('inn');
+  expect(walk('inn', 224, 250, down, 0.6)).toBe('town');
+  expect(walk('town', 512, 135, up, 0.6)).toBe('forest');
+  expect(walk('forest', 576, 700, down, 0.4)).toBe('forest');
+  expect(walk('forest', 576, 700, down, 0.6)).toBe('town');
 });

@@ -1,10 +1,16 @@
 # Status
 
+## Intenção ao atravessar portais · 28/12/2026
+
+- A troca automática de mapa agora exige 0,5 s andando em direção à porta, em todos os portais. Passar de lado não conta. O botão Interagir continua imediato. Corrige a entrada involuntária na pousada introduzida em 7bf84fa.
+- `npm run check` passou (16 testes e build). E2E completo passou no desktop e no celular emulado, em dois comandos paralelos: `npx playwright test quest` (2 aprovados) e `npx playwright test smoke touch walk` (12 aprovados, 4 ignorados por perfil). `quest.spec.ts` não foi alterado.
+- O tempo de 0,5 s não foi avaliado por jogadores nem em celular físico.
+
 ## Tilesets v2 no chão · 28/12/2026
 
 - Grama, terra e bosque de `../aether-art-t1c/v2` (256×256, gerados por IA no Antigravity) substituem os de 32×32. `WorldScene` escolhe o quadro de 32 px pela posição no mundo. Mapas, coordenadas e colisões não mudaram. Os três geradores antigos saíram de `generate_environment.py` para não sobrescrever a arte nova.
 - Capturas em [vila 1280×720](screenshots/tiles-town.png) e [bosque 873×393](screenshots/tiles-forest.png), sem erros no console.
-- `npm run check` passou (15 testes e build). `npm run test:e2e` teve 12 aprovados, 4 ignorados e 2 falhas em `quest.spec.ts:86` (desktop e celular). A mesma falha ocorre em 7bf84fa, sem esta mudança. O teste ainda não foi ajustado ou corrigido.
+- `npm run check` passou (15 testes e build). `npm run test:e2e` teve 12 aprovados, 4 ignorados e 2 falhas em `quest.spec.ts:86` (desktop e celular). A mesma falha ocorre em 7bf84fa, sem esta mudança. Corrigida na etapa seguinte, acima.
 - Limitações: as bordas entre terra e grama são retas, sem peças de transição. Árvores, casas e flores continuam no estilo anterior. Os JSON do Tiled ainda declaram tiles de 32×32, então o editor mostra só o primeiro quadro.
 
 ## Rotação e área visível · 27/12/2026
