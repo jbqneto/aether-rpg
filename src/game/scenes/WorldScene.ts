@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { InputPort } from '../application/input';
 import { Session, type SessionOutputPort } from '../application/session';
 import { IndexedDbSaveRepository } from '../adapters/IndexedDbSaveRepository';
-import { actors, maps, names, species, type Area } from '../content/world';
+import { actors, isFind, maps, names, species, type Area } from '../content/world';
 import { newGame, openGoal } from '../domain/progress';
 import { directions, facing } from '../domain/combat';
 import hero from '../../../public/assets/characters/adventurer/character.json';
@@ -171,8 +171,11 @@ export class WorldScene extends Phaser.Scene {
       for (const y of [232, 316]) this.prop('rug-maela', 224, y).setDepth(0);
     for (const o of m.objects) {
       if (o.type === 'npc') this.npc = this.figure(o.x, o.y, o.name);
-      if (o.type === 'herb')
-        this.plants.set(o.name, this.add.image(o.x, o.y, 'herb').setOrigin(0.5, 1).setDepth(o.y));
+      if (isFind(o.type))
+        this.plants.set(
+          o.name,
+          this.add.image(o.x, o.y, 'herb').setName(o.type).setOrigin(0.5, 1).setDepth(o.y)
+        );
       if (o.type === 'portal') {
         // Nas saídas laterais, a placa sobe para não ficar sob os botões do celular.
         const side = m.objects.some((a) => a.type === 'arrival' && a.name === o.name);
@@ -279,8 +282,9 @@ export class WorldScene extends Phaser.Scene {
       );
     }
     this.plants.forEach((s, id) => {
-      s.visible = !!openGoal(p, id);
-      if (s.visible)
+      const open = !!openGoal(p, id);
+      s.visible = open && s.name === 'herb';
+      if (open)
         g.lineStyle(2, 0xffdf71, 0.85).strokeCircle(s.x, s.y - 10, 15 + 2 * Math.sin(5 * t));
     });
     const foes = c.foes.filter((f) => f.site.area === p.area);

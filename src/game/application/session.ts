@@ -1,4 +1,4 @@
-import { actors, arrival, costs, distance, maps, names, type NPC, type Area } from '../content/world';
+import { actors, arrival, costs, distance, isFind, maps, names, type NPC, type Area } from '../content/world';
 import { canAttack, Combat, facing } from '../domain/combat';
 import { holdPortal, portalSeconds } from '../domain/portal';
 import {
@@ -37,6 +37,8 @@ export interface SessionProjection {
     guard: boolean;
     coins: number;
     potions: number;
+    /** Título da missão em curso ou oferecida. */
+    quest: string;
     objective: string;
     prompt: string;
     action: Action;
@@ -75,7 +77,7 @@ export class Session {
         distance(p, o) <= 58 &&
         (o.type === 'npc' ||
           o.type === 'portal' ||
-          (o.type === 'herb' && !!openGoal(p, o.name)))
+          (isFind(o.type) && !!openGoal(p, o.name)))
     );
   }
   /** `yes` roda ao aceitar; `after`, depois da resposta, se nada novo abriu. */
@@ -235,6 +237,7 @@ export class Session {
         guard: fight.guard,
         coins: p.coins,
         potions: p.item.count,
+        quest: offer?.title ?? (p.quest.status === 'completed' ? '' : quest.title),
         objective,
         prompt,
         action: o && o.type !== 'portal' ? 'interact' : canAttack(p.area) ? 'attack' : 'none',

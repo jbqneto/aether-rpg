@@ -149,3 +149,36 @@ it('loads saves made before the new missions and rejects impossible ones', () =>
     expect(valid({ ...p, ...patch })).toBe(false);
   expect(isFoe('fang-a') && !isFoe('west')).toBe(true);
 });
+it('lets the player reach at least five missions and touch every marker and root', () => {
+  expect(quests.length).toBeGreaterThanOrEqual(5);
+  for (const [n, q] of quests.entries())
+    for (const goal of q.goals.filter((g) => g.prompt))
+      for (const id of goal.sites) {
+        const p = after(n);
+        accept(p);
+        const site = sites.find((s) => s.name === id)!;
+        Object.assign(p, { area: site.area, x: site.x, y: site.y + 20 });
+        const s = new Session(p);
+        expect(s.project('').hud).toMatchObject({ action: 'interact', prompt: goal.prompt, quest: q.title });
+        s.tick(0.02, { ...idle, action: true });
+        expect([p.quest.picked, s.notice]).toEqual([[id], goal.found]);
+      }
+});
+it('stops counting extra roots and brings back the level ten talk after missions', () => {
+  const p = after(3);
+  accept(p);
+  p.area = 'deep-forest';
+  for (const id of ['salt-0', 'salt-1', 'salt-2', 'salt-3']) credit(p, id);
+  expect(p.quest.picked).toHaveLength(3);
+  const done = after(quests.length);
+  done.level = 10;
+  done.xp = 0;
+  expect(meet(done, 'iren').dialogue?.text).toContain('profissão');
+  const busy = after(2);
+  busy.level = 10;
+  busy.xp = 0;
+  const s = meet(busy, 'iren');
+  expect(s.dialogue?.confirm).toBe('Aceitar missão');
+  s.tick(0.02, { ...idle, answer: 'no' });
+  expect(s.dialogue?.text).toContain('profissão');
+});

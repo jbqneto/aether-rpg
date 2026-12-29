@@ -27,6 +27,8 @@ export function distance(a: Vector2, b: Vector2) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
+/** Objetos de missão: ervas visíveis ou pontos junto a algo já desenhado no mapa. */
+export const isFind = (type: string) => type === 'herb' || type === 'clue';
 function map(data: typeof town) {
   const layer = (key: string) => data.layers.find((l) => l.name === key)?.objects ?? [];
   const objects = layer('objects');
@@ -39,7 +41,7 @@ function map(data: typeof town) {
       (o) =>
         !Number.isFinite(o.x + o.y) ||
         !(
-          o.type === 'herb' ||
+          isFind(o.type) ||
           ((o.type === 'portal' || o.type === 'arrival') && Object.hasOwn(names, o.name)) ||
           (o.type === 'npc' && Object.hasOwn(actors, o.name)) ||
           Object.hasOwn(species, o.type)
@@ -67,7 +69,7 @@ export const maps = {
 /** Inimigos e objetos de missão de todos os mapas; o nome é o ID usado em missões e saves. */
 export const sites = Object.entries(maps).flatMap(([area, m]) =>
   m.objects
-    .filter((o) => o.type === 'herb' || Object.hasOwn(species, o.type))
+    .filter((o) => isFind(o.type) || Object.hasOwn(species, o.type))
     .map((o) => ({ ...o, area: area as Area }))
 );
 if (new Set(sites.map((s) => s.name)).size !== sites.length) throw Error('Locais repetidos');

@@ -3,6 +3,7 @@ import { newGame, credit, deliver, drink, earn, valid } from '../../src/game/dom
 import { Combat } from '../../src/game/domain/combat';
 import { envelope, restore } from '../../src/game/application/save';
 import { arrival, costs, distance, free, maps, spawns, species, type Area, type Species } from '../../src/game/content/world';
+import { quests } from '../../src/game/content/quests';
 import { Session } from '../../src/game/application/session';
 import { InputBuffer } from '../../src/game/application/input';
 
@@ -128,11 +129,12 @@ it('does not respawn a defeated enemy on reload or advance during a pause', () =
 });
 
 it('models the progression range without a time gate', () => {
-  const nearby = spawns.filter((s) => s.area === 'forest');
-  const xpPerCircuit = nearby.reduce((total, s) => total + species[s.type as Species].xp, 0);
-  const circuits = Math.ceil((costs.reduce((a, b) => a + b) - 125) / xpPerCircuit);
-  expect(circuits).toBe(204);
-  const hours = [105, 72, 55].map((seconds) => (600 + seconds * circuits) / 3600);
+  // Hipóteses de docs/PACING.md: 10 min por missão e uma volta por mata, no tempo de cada perfil.
+  const missions = quests.reduce((total, q) => total + q.reward.xp, 0);
+  const perLap = spawns.reduce((total, s) => total + species[s.type as Species].xp, 0) / 2;
+  const laps = Math.ceil((costs.reduce((a, b) => a + b) - missions - 75) / perLap);
+  const hours = [105, 72, 55].map((seconds) => (600 * quests.length + seconds * laps) / 3600);
+  expect([missions, perLap, laps]).toEqual([850, 42.5, 163]);
   expect(hours[1]).toBeGreaterThanOrEqual(4);
   expect(hours[2]).toBeLessThan(4);
 });

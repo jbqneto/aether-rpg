@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from random import Random
 
-def export(name,w,h,roads,props,actors,portals,beds=(),spawns=(),arrivals=(),gap=None):
+def export(name,w,h,roads,props,actors,portals,beds=(),spawns=(),arrivals=(),gap=None,clues=()):
     rng=Random(72)
     inside=name in ('inn','herbalist-house')
     ground=3 if inside else 4 if name in ('forest','deep-forest') else 1
@@ -43,7 +43,8 @@ def export(name,w,h,roads,props,actors,portals,beds=(),spawns=(),arrivals=(),gap
         [(k,'portal',x,y,0,0) for k,x,y in portals]+
         [(k,'herb',x,y,0,0) for k,x,y in beds]+
         [(k,s,x,y,0,0) for k,s,x,y in spawns]+
-        [(k,'arrival',x,y,0,0) for k,x,y in arrivals])
+        [(k,'arrival',x,y,0,0) for k,x,y in arrivals]+
+        [(k,'clue',x,y,0,0) for k,x,y in clues])
     tilesets=[dict(firstgid=i+1,name=k,image='../tilesets/'+k+'.png',tilewidth=32,tileheight=32,imagewidth=32,imageheight=32,columns=1,tilecount=1) for i,k in enumerate(['grass','dirt','wood','forest'])]
     data=dict(type='map',version='1.10',orientation='orthogonal',renderorder='right-down',width=w,height=h,tilewidth=32,tileheight=32,layers=layers,tilesets=tilesets)
     Path('public/assets/maps/'+name+'.json').write_text(json.dumps(data,separators=(',',':'))+'\n')
@@ -59,16 +60,18 @@ for house,npc,furniture in [
     ('herbalist-house','maela',[('table',100,140,70,42),('table',354,120,68,58),('herb',90,228,58,32),('herb',395,204,24,24),('shelf',161,102,0,0),('shelf',286,102,0,0)])]:
     export(house,14,10,[],furniture,[(npc,224,142)],[('town',224,299)])
 export('forest',36,25,[(528,0,624,800),(208,336,1152,432),(208,192,288,432),(864,192,944,432)],
-    [('tree',x,y,44,38) for x,y in [(114,225),(161,174),(375,262),(414,227),(385,571),(318,598),(744,563),(720,249),(763,229),(1085,640),(980,582),(103,501),(834,694),(317,727),(688,103),(453,113)]]+
+    [('tree',x,y,44,38) for x,y in [(114,225),(161,174),(375,262),(414,227),(385,571),(318,598),(744,563),(720,249),(763,229),(980,582),(103,501),(834,694),(317,727),(688,103),(453,113)]]+
     [(k,x,y,46,30) for k,x,y in [('fallen-log',180,314),('rock-medium',430,525),('rock-medium',710,525),('rock-medium',987,261),('rock-small',340,175),('clearing-marker',831,327)]]+
     [('fern-'+str(i%2+1),x,y,0,0) for i,(x,y) in enumerate([(146,232),(224,318),(345,268),(462,534),(350,606),(676,532),(752,258),(800,334),(1010,270),(968,500),(140,508),(800,700),(372,182),(484,122),(662,110),(1014,590)])],
     [],[('town',576,754),('deep-forest',1096,384)],[('west',240,210),('north',576,138),('east',912,210)],
     [('root-'+str(i),'sprout-sentinel',x,y) for i,(x,y) in enumerate([(576,517),(240,266),(912,266),(576,256)])]+
-    [('fang-a','moss-hound',126,557),('fang-b','moss-hound',1020,557)],[('deep-forest',1016,384)],1144)
-export('deep-forest',36,25,[(0,336,624,432),(480,272,752,528),(576,112,672,300),(752,352,1000,448),(880,240,1056,560),(560,528,656,720)],
+    [('fang-a','moss-hound',126,557),('fang-b','moss-hound',1020,557)],[('deep-forest',1016,384)],1144,
+    [('stone-near',831,340)])
+export('deep-forest',36,25,[(0,336,624,432),(480,272,752,528),(576,112,672,300),(752,352,1000,448),(880,240,1056,560),(560,528,656,752)],
     [('tree',x,y,44,38) for x,y in [(170,250),(262,206),(410,250),(445,140),(500,212),(742,214),(800,300),(905,160),(130,540),(262,520),(300,700),(470,600),(505,735),(720,610),(770,730),(850,560),(930,690),(1085,470),(505,836),(550,828),(605,838),(655,830)]]+
-    [(k,x,y,46,30) for k,x,y in [('rock-medium',360,300),('rock-small',540,250),('fallen-log',790,500),('rock-medium',1070,250),('rock-small',180,470),('fallen-log',330,480),('clearing-marker',624,140),('clearing-marker',1030,600)]]+
+    [(k,x,y,46,30) for k,x,y in [('rock-medium',360,300),('rock-small',540,250),('fallen-log',790,500),('rock-medium',1070,250),('rock-small',180,470),('fallen-log',330,480),('clearing-marker',624,140),('clearing-marker',1030,600)]]+[('well',608,700,64,44)]+
     [('fern-'+str(i%2+1),x,y,0,0) for i,(x,y) in enumerate([(200,262),(330,306),(438,262),(470,152),(530,220),(700,226),(830,310),(930,172),(160,548),(300,530),(372,488),(440,610),(690,620),(748,508),(880,570),(1000,610),(1060,480),(1090,262),(340,706),(590,148),(960,700),(100,300)])],
-    [],[('forest',56,384)],[],
-    [(k,'sprout-sentinel',x,y) for k,x,y in [('moss-0',616,360),('moss-1',624,215),('moss-2',608,640),('moss-3',960,290)]]+
-    [(k,'moss-hound',x,y) for k,x,y in [('howl-a',960,490),('howl-b',390,640),('howl-c',850,170)]],[('forest',136,384)],8)
+    [],[('forest',56,384)],[('salt-0',330,240),('salt-1',820,640),('salt-2',1050,180),('salt-3',200,640)],
+    [(k,'sprout-sentinel',x,y) for k,x,y in [('moss-0',616,360),('moss-1',624,215),('moss-2',608,600),('moss-3',960,290)]]+
+    [(k,'moss-hound',x,y) for k,x,y in [('howl-a',960,490),('howl-b',390,640),('howl-c',850,170)]],[('forest',136,384)],8,
+    [('stone-north',624,154),('stone-east',1030,614),('old-well',608,714)])

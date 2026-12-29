@@ -262,10 +262,15 @@ body,
   font-size: 15px;
   font-weight: 600;
 }
-.tracker span:first-of-type::before {
-  content: '✦';
-  margin-right: 8px;
+.tracker small {
+  display: block;
   color: #ffda8f;
+  font-size: 0.8em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tracker small::before {
+  content: '✦ ';
 }
 .tracker strong {
   order: 1;

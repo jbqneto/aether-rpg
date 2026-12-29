@@ -1,5 +1,13 @@
 # Status
 
+## Cinco missões e a Mata Funda · 29/12/2026
+
+- Cinco missões em sequência, em `src/game/content/quests.json`, com validação na carga. Cada uma libera a seguinte e paga uma vez. Saves anteriores continuam válidos, sem migração.
+- Nova zona, a Mata Funda, a leste do Bosque do Orvalho: colisão própria, portal de ida e volta, quatro brotos e três cães. Os portais antigos não mudaram. No bosque saíram quatro árvores para abrir o caminho e nenhuma colisão foi acrescentada.
+- O HUD mostra o título da missão. Tomas continua oferecendo descanso depois da conversa de missão, e Iren mantém a conversa do nível 10.
+- `npm run check` passou (30 testes e build). E2e completo: 23 aprovados e 5 ignorados por perfil, com `missions.spec.ts` novo.
+- Limites: o e2e joga a primeira missão inteira; as outras são jogadas do início ao fim só no teste unitário, por diálogo e com recarga de save. Dificuldade e duração não foram avaliadas por jogadores. A Mata Funda usa a mesma arte do bosque, com tom mais frio.
+
 ## Marco da clareira no bosque · 29/12/2026
 
 - O marco de pedras empilhadas substitui a rocha em (831, 327), no cruzamento de combate, e usa a colisão que ela já tinha. Colisões, portais, inimigos e ervas comparados com o commit anterior, sem diferença.

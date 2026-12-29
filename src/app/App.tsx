@@ -156,7 +156,10 @@ export function App() {
               </section>
               <section className="tracker">
                 <strong>{names[hud.area]}</strong>
-                <span>{hud.objective}</span>
+                <span>
+                  {hud.quest && <small>{hud.quest}</small>}
+                  {hud.objective}
+                </span>
                 {hud.warning && <span role="alert">{hud.warning}</span>}
               </section>
             </header>

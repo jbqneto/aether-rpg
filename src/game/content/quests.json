@@ -8,12 +8,25 @@
     "goals": [
       {
         "label": "Ervas",
-        "sites": ["west", "north", "east"],
+        "sites": [
+          "west",
+          "north",
+          "east"
+        ],
         "count": 3,
         "prompt": "Colher erva",
         "found": "Erva de orvalho  +1"
       },
-      { "label": "Brotos", "sites": ["root-0", "root-1", "root-2", "root-3"], "count": 3 }
+      {
+        "label": "Brotos",
+        "sites": [
+          "root-0",
+          "root-1",
+          "root-2",
+          "root-3"
+        ],
+        "count": 3
+      }
     ],
     "offer": "As folhas amanheceram cobertas de sal. Preciso de três ervas de orvalho do bosque. Derrote também três sentinelas-brotos de clareiras diferentes. Você vai?",
     "start": "Saia ao sul e siga para o norte da praça.",
@@ -22,7 +35,11 @@
     "handIn": "Entregar ervas",
     "thanks": "As folhas cantam a canção que minha irmã inventou quando menina. Ela nunca voltou do bosque. Quem ensinou isso às árvores?",
     "after": "Guarde o que ouviu. Tomas também anda estranhando o bosque. Passe na pousada.",
-    "reward": { "xp": 110, "coins": 25, "potions": 2 }
+    "reward": {
+      "xp": 110,
+      "coins": 25,
+      "potions": 2
+    }
   },
   {
     "id": "empty-pantry",
@@ -30,14 +47,141 @@
     "giver": "tomas",
     "where": "pousada à direita",
     "hint": "Bosque ↑",
-    "goals": [{ "label": "Cães de musgo", "sites": ["fang-a", "fang-b"], "count": 2 }],
+    "goals": [
+      {
+        "label": "Cães de musgo",
+        "sites": [
+          "fang-a",
+          "fang-b"
+        ],
+        "count": 2
+      }
+    ],
     "offer": "Dois cães de musgo entraram na despensa e levaram só o sal. Bicho nenhum come sal! Eles rondam os cantos ao sul do bosque, um de cada lado. Pode enfrentá-los?",
     "start": "Procure os cães nos cantos ao sul do bosque.",
     "active": "Um cão ronda o lado esquerdo e o outro o direito, ao sul do bosque. Eles saltam: defenda de frente e golpeie depois.",
     "ready": "Você voltou inteiro! E o meu sal?",
     "handIn": "Contar o que viu",
     "thanks": "Enterrado em círculos, você diz? Meu avô fazia isso na soleira da porta. Ele dizia que era para o chão não escutar a gente.",
-    "after": "Desde ontem não deixo sal no chão. Bobagem de família, eu sei.",
-    "reward": { "xp": 160, "coins": 30, "potions": 1 }
+    "after": "Desde ontem não deixo sal no chão. Bobagem de família, eu sei. Conte isso a Iren.",
+    "reward": {
+      "xp": 120,
+      "coins": 30,
+      "potions": 1
+    }
+  },
+  {
+    "id": "warm-stones",
+    "title": "Pedras mornas",
+    "giver": "iren",
+    "where": "praça",
+    "hint": "Bosque ↑",
+    "goals": [
+      {
+        "label": "Marcos",
+        "sites": [
+          "stone-near",
+          "stone-north",
+          "stone-east"
+        ],
+        "count": 3,
+        "prompt": "Examinar marco",
+        "found": "O marco está morno  +1"
+      }
+    ],
+    "offer": "Sal em círculos… Então os marcos acordaram. São três pilhas de pedra: uma no bosque e duas na Mata Funda, além da saída leste. Encoste a mão em cada uma e me diga o que sentiu.",
+    "start": "Siga a trilha do bosque para o leste.",
+    "active": "Um marco fica junto ao cruzamento do bosque. Os outros dois estão na Mata Funda, ao norte e a sudeste da clareira.",
+    "ready": "Pela sua cara, estavam mornos. Os três?",
+    "handIn": "Contar sobre os marcos",
+    "thanks": "Eu ajudei a empilhar aquelas pedras. Éramos quatro. Hoje só eu lembro o nome dos outros, e um deles era o de uma menina que cantava.",
+    "after": "Olhe para o inimigo, defenda, golpeie depois. Era o que eu dizia aos outros três.",
+    "reward": {
+      "xp": 160,
+      "coins": 35,
+      "potions": 1
+    }
+  },
+  {
+    "id": "bitter-roots",
+    "title": "Raízes salgadas",
+    "giver": "maela",
+    "where": "casa à esquerda",
+    "hint": "Bosque ↑",
+    "goals": [
+      {
+        "label": "Raízes",
+        "sites": [
+          "salt-0",
+          "salt-1",
+          "salt-2",
+          "salt-3"
+        ],
+        "count": 3,
+        "prompt": "Colher raiz salgada",
+        "found": "Raiz salgada  +1"
+      },
+      {
+        "label": "Brotos",
+        "sites": [
+          "moss-0",
+          "moss-1",
+          "moss-2",
+          "moss-3"
+        ],
+        "count": 3
+      }
+    ],
+    "offer": "Iren falou de uma menina que cantava, não foi? Preciso saber o que alimenta aquelas folhas. Traga três raízes salgadas da Mata Funda e afaste três brotos que crescem sobre elas.",
+    "start": "As raízes ficam na Mata Funda, a leste do bosque.",
+    "active": "Procure as flores fora da trilha, na Mata Funda. Os brotos guardam a clareira e os caminhos em volta dela.",
+    "ready": "Deixe-me ver as raízes. Estão tremendo ou é a minha mão?",
+    "handIn": "Entregar raízes",
+    "thanks": "Não são raízes. São fios de corda, velhos, trançados. Corda de sino. Alguém ainda está puxando a outra ponta.",
+    "after": "Guardei os fios numa gaveta. À noite eles se esticam. Quando chegar ao nível dez, procure Iren na praça.",
+    "reward": {
+      "xp": 200,
+      "coins": 40,
+      "potions": 2
+    }
+  },
+  {
+    "id": "old-well",
+    "title": "O poço calado",
+    "giver": "iren",
+    "where": "praça",
+    "hint": "Bosque ↑",
+    "goals": [
+      {
+        "label": "Cães",
+        "sites": [
+          "howl-a",
+          "howl-b",
+          "howl-c"
+        ],
+        "count": 3
+      },
+      {
+        "label": "Poço",
+        "sites": [
+          "old-well"
+        ],
+        "count": 1,
+        "prompt": "Escutar o poço",
+        "found": "Alguém respondeu lá do fundo"
+      }
+    ],
+    "offer": "Corda de sino… Há um poço seco ao sul da clareira, na Mata Funda. Fechamos aquilo há trinta anos. Três cães o rodeiam agora. Vença os três e escute o fundo. Só escute.",
+    "start": "O poço fica ao sul da clareira, na Mata Funda.",
+    "active": "Os cães rondam a leste, a sudoeste e ao norte da clareira. O poço fica no fim da trilha sul.",
+    "ready": "Você escutou. Não me diga que era o vento.",
+    "handIn": "Contar o que ouviu",
+    "thanks": "Ela disse o meu nome? Então ainda conta os dias. Treine, Aventureiro. Para descer até lá, coragem não basta.",
+    "after": "Quando estiver no nível dez, venha falar comigo. Vou deixar a lanterna acesa.",
+    "reward": {
+      "xp": 260,
+      "coins": 60,
+      "potions": 2
+    }
   }
 ]
