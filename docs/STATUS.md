@@ -1,5 +1,10 @@
 # Status
 
+## Marco da clareira no bosque · 29/12/2026
+
+- O marco de pedras empilhadas substitui a rocha em (831, 327), no cruzamento de combate, e usa a colisão que ela já tinha. Colisões, portais, inimigos e ervas comparados com o commit anterior, sem diferença.
+- `npm run check` (20 testes e build) e e2e completo passaram: 15 aprovados e 5 ignorados por perfil.
+
 ## HUD e retratos · 29/12/2026
 
 - Objetivo em destaque com o nome da área embaixo, moedas só com ícone e número, tônico em botão redondo com contador junto dos botões de ação, tela cheia em ícone. Os nomes acessíveis foram mantidos.

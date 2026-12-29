@@ -5,7 +5,7 @@ from PIL import Image, ImageChops, ImageFilter
 
 NAMES = {'rock-small': 'rock-small', 'rock-medium': 'rock-medium', 'fallen-log': 'fallen-log',
          'fern-1': 'fern-1', 'fern-2': 'fern-2', 'maela-shelf': 'shelf', 'maela-rug': 'rug-maela',
-         'inn-counter': 'counter', 'inn-barrel': 'barrel'}
+         'inn-counter': 'counter', 'inn-barrel': 'barrel', 'clearing-marker-2': 'clearing-marker'}
 
 
 def clean(im):
