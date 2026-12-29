@@ -26,5 +26,18 @@ Jogo real no Chromium em 873×393, com toques, uma sessão por linha, 58 a 59 qu
 | Treino nas duas matas, 120 s | 71 XP/min, 422, 5 e uma morte | 61,5 XP/min, 112, 3 |
 
 - As cinco missões somam 5 a 6 minutos no piso. Os dez minutos por missão supostos acima estão altos.
-- Depois da quinta missão o herói está no nível 4 e faltam cerca de 6.800 XP: 96 a 111 minutos de treino no ritmo medido, sem objetivo novo. Mais de 90% do caminho até o nível 10 é repetição.
-- O treino gasta tônicos e nada os repõe depois das missões. Resta descansar com Tomas ou perder a luta.
+- Depois da quinta missão, sem as tarefas abaixo, o herói está no nível 4 e faltam cerca de 6.800 XP: 96 a 111 minutos de treino no ritmo medido, sem objetivo novo. Mais de 90% do caminho até o nível 10 é repetição.
+- Sem as tarefas, o treino gasta tônicos e nada os repõe. Resta descansar com Tomas ou perder a luta.
+
+## Tarefas repetíveis · 29/12/2026
+
+Tomas e Iren oferecem uma tarefa cada depois da quinta missão. Cada entrega paga 40 XP e um tônico. Uma rodada de cada por estilo, com o mesmo jogador automático no nível 4:
+
+| Tarefa | Apressado: tempo, XP com combates, tônicos gastos | Cauteloso: tempo, XP com combates, tônicos gastos |
+| --- | --- | --- |
+| Ronda do sal (Tomas) | 50 s, 68, 1 | 53 s, 68, 0 |
+| Vigia dos marcos (Iren) | 66 s, 96, 3 | 70 s, 91, 2 |
+
+- O ritmo fica perto de 80 XP/min, contra 61 a 71 do treino livre. O trecho do nível 4 ao 10 cai para cerca de 85 minutos no piso.
+- São umas 80 entregas até o nível 10. As tarefas dão objetivo e tônico, mas continuam sendo repetição.
+- A tarefa de Tomas repõe o que gasta. A de Iren gasta mais tônicos do que paga; descansar na pousada compensa.

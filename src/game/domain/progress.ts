@@ -1,5 +1,5 @@
-import { costs, maps, names, origin, potion, sites, spawns, free } from '../content/world';
-import { isFoe, quests, type Quest } from '../content/quests';
+import { costs, maps, names, origin, potion, sites, spawns, free, type NPC } from '../content/world';
+import { isFoe, quests, repeatables, type Quest } from '../content/quests';
 
 const startPotions = 2;
 export function newGame() {
@@ -19,7 +19,10 @@ export function newGame() {
     respawn: {} as Record<string, number>
   };
 }
-export type Progress = ReturnType<typeof newGame>;
+export type Progress = ReturnType<typeof newGame> & {
+  /** Tarefas repetíveis: última missão da cadeia já entregue e quantas rodadas foram pagas. */
+  rounds?: { after: string; done: number };
+};
 export function earn(p: Progress, xp: number) {
   if (!Number.isSafeInteger(xp) || xp <= 0) return;
   p.xp += xp;
@@ -36,15 +39,24 @@ export function drink(p: Progress) {
   p.hp = Math.min(100, p.hp + potion.heal);
   return true;
 }
-export const currentQuest = (p: Progress) => quests.find((q) => q.id === p.quest.id)!;
-/** Missão que alguém tem a oferecer agora; concluir uma libera a seguinte. */
-export function offeredQuest(p: Progress): Quest | undefined {
-  if (p.quest.status === 'not_started') return currentQuest(p);
-  if (p.quest.status === 'completed') return quests[quests.indexOf(currentQuest(p)) + 1];
+export const currentQuest = (p: Progress) => [...quests, ...repeatables].find((q) => q.id === p.quest.id)!;
+/** Quantas missões da cadeia já foram entregues. */
+export function delivered(p: Progress) {
+  const index = quests.findIndex((q) => q.id === p.quest.id);
+  if (index >= 0) return index + (p.quest.status === 'completed' ? 1 : 0);
+  return quests.findIndex((q) => q.id === p.rounds?.after) + 1;
 }
-export function accept(p: Progress) {
-  const next = offeredQuest(p);
+/** Missões oferecidas agora: a próxima da cadeia ou, no fim dela, as repetíveis. */
+export function offers(p: Progress): Quest[] {
+  if (p.quest.status !== 'not_started' && p.quest.status !== 'completed') return [];
+  const next = quests[delivered(p)];
+  return next ? [next] : repeatables;
+}
+export const offeredQuest = (p: Progress, giver?: NPC) => offers(p).find((q) => !giver || q.giver === giver);
+export function accept(p: Progress, giver?: NPC) {
+  const next = offeredQuest(p, giver);
   if (!next) return false;
+  if (next.repeat) p.rounds = { after: quests[delivered(p) - 1]!.id, done: p.rounds?.done ?? 0 };
   p.quest = { id: next.id, status: 'accepted', picked: [], kills: [] };
   return true;
 }
@@ -64,10 +76,11 @@ export function credit(p: Progress, id: string) {
     p.quest.status = 'ready_to_turn_in';
 }
 export function deliver(p: Progress) {
-  const { giver, reward } = currentQuest(p);
+  const { giver, reward, repeat } = currentQuest(p);
   if (p.quest.status !== 'ready_to_turn_in' || !maps[p.area].objects.some((o) => o.name === giver))
     return false;
   p.quest.status = 'completed';
+  if (repeat) p.rounds!.done++;
   p.coins += reward.coins;
   p.item.count += reward.potions;
   earn(p, reward.xp);
@@ -78,10 +91,14 @@ const integer = (n: number, max = Number.MAX_SAFE_INTEGER) =>
   Number.isSafeInteger(n) && n >= 0 && n <= max;
 function validQuest(p: Progress) {
   const q = p.quest;
-  const index = quests.findIndex((d) => d.id === q?.id);
-  if (index < 0 || !Array.isArray(q.picked) || !Array.isArray(q.kills)) return false;
+  const quest = q && currentQuest(p);
+  const { rounds } = p;
+  if (!quest || !Array.isArray(q.picked) || !Array.isArray(q.kills)) return false;
   const list = found(q);
-  const { goals } = quests[index]!;
+  if (rounds !== undefined && !(rounds && quests.some((d) => d.id === rounds.after) && integer(rounds.done)))
+    return false;
+  if (quest.repeat && (!rounds || (q.status === 'completed' && !rounds.done))) return false;
+  const { goals } = quest;
   if (
     new Set(list).size !== list.length ||
     !list.every((id) => goals.some((g) => g.sites.includes(id))) ||
@@ -92,12 +109,13 @@ function validQuest(p: Progress) {
     return false;
   const full = goals.every((g) => goalCount(p, g.sites) === g.count);
   // As recompensas recebidas vêm só das missões já entregues, em ordem.
-  const paid = quests.slice(0, index + (q.status === 'completed' ? 1 : 0)).map((d) => d.reward);
+  const paid = quests.slice(0, delivered(p)).map((d) => d.reward);
+  const roundPotions = (rounds?.done ?? 0) * Math.max(0, ...repeatables.map((d) => d.reward.potions));
   return (
     p.coins === paid.reduce((n, r) => n + r.coins, 0) &&
-    p.item.count <= paid.reduce((n, r) => n + r.potions, startPotions) &&
+    p.item.count <= paid.reduce((n, r) => n + r.potions, startPotions + roundPotions) &&
     (q.status === 'not_started'
-      ? index === 0 && !list.length
+      ? quest === quests[0] && !list.length
       : q.status === 'accepted'
         ? !full
         : (q.status === 'completed' || q.status === 'ready_to_turn_in') && full)

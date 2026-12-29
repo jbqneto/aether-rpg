@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import data from '../../src/game/content/quests.json';
-import { isFoe, parseQuests, quests } from '../../src/game/content/quests';
-import { actors, maps, sites, type Area } from '../../src/game/content/world';
+import { isFoe, parseQuests, quests, repeatables } from '../../src/game/content/quests';
+import { actors, costs, maps, sites, type Area } from '../../src/game/content/world';
 import { accept, credit, deliver, newGame, offeredQuest, valid, type Progress } from '../../src/game/domain/progress';
 import { envelope, restore } from '../../src/game/application/save';
 import { Session } from '../../src/game/application/session';
@@ -18,7 +18,7 @@ function meet(p: Progress, id: string) {
   return s;
 }
 function fulfil(p: Progress) {
-  for (const goal of quests.find((q) => q.id === p.quest.id)!.goals)
+  for (const goal of [...quests, ...repeatables].find((q) => q.id === p.quest.id)!.goals)
     for (const id of goal.sites) {
       p.area = sites.find((s) => s.name === id)!.area;
       credit(p, id);
@@ -26,7 +26,7 @@ function fulfil(p: Progress) {
 }
 /** Estado com as `n` primeiras missões entregues. */
 function after(n: number) {
-  const p = newGame();
+  const p: Progress = newGame();
   for (const q of quests.slice(0, n)) {
     accept(p);
     fulfil(p);
@@ -42,7 +42,7 @@ it('rejects malformed mission data', () => {
     change(copy[index]);
     return () => parseQuests(copy);
   };
-  expect(parseQuests(structuredClone(data))).toHaveLength(quests.length);
+  expect(parseQuests(structuredClone(data))).toEqual(data);
   expect(() => parseQuests([])).toThrow();
   expect(() => parseQuests({})).toThrow();
   for (const change of [
@@ -111,8 +111,7 @@ it('plays every mission through its giver, saving at each step and paying once',
     expect(p.coins).toBe(coins);
     expect(deliver(p)).toBe(false);
   }
-  expect(offeredQuest(p)).toBeUndefined();
-  expect(new Session(p).project('').hud!.objective).toContain('Treine');
+  expect(new Session(p).project('').hud!.objective).toBe('Procure Tomas ou Iren');
 });
 it('still offers rest after a mission talk with Tomas', () => {
   const p = after(1);
@@ -175,7 +174,10 @@ it('stops counting extra roots and brings back the level ten talk after missions
   const done = after(quests.length);
   done.level = 10;
   done.xp = 0;
-  expect(meet(done, 'iren').dialogue?.text).toContain('profissão');
+  const talk = meet(done, 'iren');
+  expect(talk.dialogue?.text).toContain('profissão');
+  talk.tick(0.02, { ...idle, answer: 'yes' });
+  expect(talk.dialogue?.confirm).toBe('Aceitar missão');
   const busy = after(2);
   busy.level = 10;
   busy.xp = 0;
@@ -183,4 +185,109 @@ it('stops counting extra roots and brings back the level ten talk after missions
   expect(s.dialogue?.confirm).toBe('Aceitar missão');
   s.tick(0.02, { ...idle, answer: 'no' });
   expect(s.dialogue?.text).toContain('profissão');
+});
+
+const chain = quests.length;
+const giverOf = (id: string) => repeatables.find((q) => q.giver === id)!;
+/** Aceita, cumpre e entrega uma tarefa repetível. */
+function round(p: Progress, giver: 'tomas' | 'iren') {
+  expect(accept(p, giver)).toBe(true);
+  fulfil(p);
+  meet(p, giver);
+  expect(deliver(p)).toBe(true);
+}
+it('accepts only repeatable tasks placed after the chain and paid without coins', () => {
+  expect(repeatables.map((q) => q.giver)).toEqual(['tomas', 'iren']);
+  for (const q of repeatables) expect(q.reward).toMatchObject({ coins: 0, potions: 1 });
+  const edit = (change: (list: any[]) => void) => {
+    const list = structuredClone(data) as any[];
+    change(list);
+    return () => parseQuests(list);
+  };
+  expect(edit((l) => (l[chain].reward.coins = 5))).toThrow('Missões inválidas');
+  expect(edit((l) => (l[chain].repeat = 'sim'))).toThrow('Missões inválidas');
+  expect(edit((l) => l.unshift(l.pop()))).toThrow('Missões inválidas');
+  expect(edit((l) => l.splice(0, chain))).toThrow('Missões inválidas');
+  expect(edit((l) => delete l[0].after)).toThrow('Missões inválidas');
+});
+it('offers repeatable tasks only after the whole chain, one at a time', () => {
+  for (let n = 0; n < chain; n++) expect(offeredQuest(after(n))).toBe(quests[n]);
+  const early = after(chain - 1);
+  expect(accept(early, 'tomas')).toBe(false);
+  const p = after(chain);
+  expect([offeredQuest(p, 'tomas'), offeredQuest(p, 'iren'), offeredQuest(p, 'maela')]).toEqual([
+    giverOf('tomas'),
+    giverOf('iren'),
+    undefined
+  ]);
+  expect(accept(p, 'iren')).toBe(true);
+  expect(accept(p, 'tomas')).toBe(false);
+  expect(offeredQuest(p)).toBeUndefined();
+});
+it('pays XP and a tonic once per round and starts each round from zero', () => {
+  let p = after(chain);
+  const { coins } = p;
+  for (const giver of ['tomas', 'tomas', 'iren'] as const) {
+    const count = p.item.count;
+    const total = (q: Progress) => costs.slice(0, q.level - 1).reduce((a, b) => a + b, 0) + q.xp;
+    const xp = total(p);
+    round(p, giver);
+    expect([p.item.count - count, total(p) - xp, p.coins]).toEqual([1, giverOf(giver).reward.xp, coins]);
+    expect(deliver(p)).toBe(false);
+    p = reload(p);
+  }
+  expect(p.rounds).toEqual({ after: 'old-well', done: 3 });
+  accept(p, 'tomas');
+  expect(p.quest).toMatchObject({ status: 'accepted', picked: [], kills: [] });
+  expect(valid(reload(p))).toBe(true);
+});
+it('plays a repeatable task through the dialogues and lets the other neighbour talk', () => {
+  const p = after(chain);
+  for (const giver of ['tomas', 'iren'] as const) {
+    const q = giverOf(giver);
+    let s = meet(p, giver);
+    expect(s.dialogue?.text).toBe(q.offer);
+    s.tick(0.02, { ...idle, answer: 'yes' });
+    expect(s.project('').hud!.quest).toBe(q.title);
+    expect(meet(p, 'maela').dialogue?.text).toBe(quests.find((c) => c.id === 'bitter-roots')!.after);
+    fulfil(p);
+    s = meet(p, giver);
+    s.tick(0.02, { ...idle, answer: 'yes' });
+    expect(s.dialogue).toMatchObject({ text: q.thanks, confirm: 'Recebido · ' + q.reward.xp + ' XP · 1 tônico' });
+  }
+  expect(new Session(p).project('').hud!.objective).toBe('Procure Tomas ou Iren');
+  Object.assign(p, { level: 10, xp: 0 });
+  expect(new Session(p).project('').hud!.objective).toBe('Fale com Iren na praça');
+});
+it('keeps old saves valid and rejects forged rounds', () => {
+  const old = after(chain);
+  expect('rounds' in old).toBe(false);
+  expect(valid(old)).toBe(true);
+  const p = after(chain);
+  round(p, 'tomas');
+  expect(valid(p)).toBe(true);
+  for (const patch of [
+    { rounds: undefined },
+    { rounds: { after: 'old-well', done: 0 } },
+    { rounds: { after: 'old-well', done: -1 } },
+    { rounds: { after: 'old-well', done: 1.5 } },
+    { rounds: { after: 'unknown', done: 1 } },
+    { rounds: null },
+    { coins: p.coins + 1 },
+    { item: { ...p.item, count: p.item.count + 1 } },
+    { quest: { ...p.quest, status: 'not_started', kills: [], picked: [] } }
+  ])
+    expect(valid({ ...p, ...patch })).toBe(false);
+});
+it('keeps the chain first when a mission is added after the player started rounds', () => {
+  const p = after(chain - 1);
+  // Como um save feito quando a cadeia ainda terminava uma missão antes.
+  p.rounds = { after: quests[chain - 2]!.id, done: 1 };
+  p.quest = { id: giverOf('tomas').id, status: 'accepted', picked: [], kills: [] };
+  fulfil(p);
+  p.quest.status = 'completed';
+  expect(valid(p)).toBe(true);
+  expect(offeredQuest(p)).toBe(quests[chain - 1]);
+  expect(accept(p, 'iren')).toBe(true);
+  expect(valid(p)).toBe(true);
 });

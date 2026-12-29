@@ -1,5 +1,13 @@
 # Status
 
+## Tarefas repetíveis de Tomas e Iren · 29/12/2026
+
+- Uma tarefa por personagem, oferecida de novo a cada entrega depois da quinta missão. Paga 40 XP e um tônico, sem moedas. Dados em `quests.json` com `"repeat": true`.
+- Saves antigos continuam válidos. O campo opcional `rounds` conta as rodadas pagas. Mapas, colisões e portais iguais.
+- No nível 10, Iren fala da profissão antes de oferecer a tarefa.
+- `npm run check` passou (38 testes). O e2e passou nos dois perfis; o percurso da missão 1 no desktop falhou uma vez com a máquina sobrecarregada e passou nas duas repetições seguintes, sem mudança no código.
+- As duas tarefas foram jogadas até a entrega no Chromium em 873×393. Medidas em [PACING.md](PACING.md).
+
 ## Interiores, Tomas e Iren na arte v2 · 29/12/2026
 
 - Tomas e Iren em oito direções. A folha traz uma pose por direção; `scripts/assets/props_v2.py` gera a respiração de quatro quadros.

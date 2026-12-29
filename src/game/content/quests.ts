@@ -23,7 +23,10 @@ export interface Quest {
   ready: string;
   handIn: string;
   thanks: string;
-  after: string;
+  /** Fala guardada para depois da entrega. Tarefas repetíveis não têm. */
+  after?: string;
+  /** Oferecida de novo a cada entrega, depois da cadeia principal. */
+  repeat?: true;
   reward: { xp: number; coins: number; potions: number };
 }
 export const isFoe = (site: string) => spawns.some((s) => s.name === site);
@@ -42,16 +45,18 @@ function validGoal(g: Goal) {
     (foes === g.sites.length || (!foes && text(g.prompt) && text(g.found)))
   );
 }
-/** As missões formam uma sequência: cada uma libera a seguinte. */
+/** As missões formam uma sequência: cada uma libera a seguinte. As repetíveis vêm no fim e não pagam moedas. */
 export function parseQuests(value: unknown): Quest[] {
   const list = value as Quest[];
   const ok =
     Array.isArray(list) &&
     list.length > 0 &&
+    !list[0]?.repeat &&
     list.every(
-      (q) =>
+      (q, i) =>
         q &&
-        texts.every((key) => text(q[key])) &&
+        (q.repeat === undefined ? !list[i - 1]?.repeat : q.repeat === true && q.reward?.coins === 0) &&
+        texts.every((key) => text(q[key]) || (key === 'after' && q.repeat)) &&
         Object.hasOwn(actors, q.giver) &&
         Array.isArray(q.goals) &&
         q.goals.length > 0 &&
@@ -64,4 +69,6 @@ export function parseQuests(value: unknown): Quest[] {
   if (!ok) throw Error('Missões inválidas');
   return list;
 }
-export const quests = parseQuests(data);
+const all = parseQuests(data);
+export const quests = all.filter((q) => !q.repeat);
+export const repeatables = all.filter((q) => q.repeat);

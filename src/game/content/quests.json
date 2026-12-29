@@ -183,5 +183,84 @@
       "coins": 60,
       "potions": 2
     }
+  },
+  {
+    "id": "salt-watch",
+    "repeat": true,
+    "title": "Ronda do sal",
+    "giver": "tomas",
+    "where": "pousada à direita",
+    "hint": "Bosque ↑",
+    "goals": [
+      {
+        "label": "Cães",
+        "sites": [
+          "fang-a",
+          "fang-b"
+        ],
+        "count": 2
+      },
+      {
+        "label": "Brotos",
+        "sites": [
+          "root-0",
+          "root-1",
+          "root-2",
+          "root-3"
+        ],
+        "count": 2
+      }
+    ],
+    "offer": "O saleiro amanheceu tombado outra vez. Faça uma ronda no bosque: os dois cães do sul e dois brotos bastam para uma noite de sono. Pago em tônico. Aceita?",
+    "start": "Procure os cães ao sul do bosque e dois brotos.",
+    "active": "Dois cães ao sul do bosque e dois brotos em qualquer clareira. Volte antes de a sopa esfriar.",
+    "ready": "Silêncio lá fora! Conte: todos correram?",
+    "handIn": "Contar a ronda",
+    "thanks": "Então hoje eu durmo. Leve este tônico. Eles sempre voltam, e eu também vou precisar de você de novo.",
+    "reward": {
+      "xp": 40,
+      "coins": 0,
+      "potions": 1
+    }
+  },
+  {
+    "id": "stone-watch",
+    "repeat": true,
+    "title": "Vigia dos marcos",
+    "giver": "iren",
+    "where": "praça",
+    "hint": "Bosque ↑",
+    "goals": [
+      {
+        "label": "Marcos",
+        "sites": [
+          "stone-north",
+          "stone-east"
+        ],
+        "count": 2,
+        "prompt": "Examinar marco",
+        "found": "O marco continua morno  +1"
+      },
+      {
+        "label": "Cães",
+        "sites": [
+          "howl-a",
+          "howl-b",
+          "howl-c"
+        ],
+        "count": 2
+      }
+    ],
+    "offer": "Quero saber se os marcos da Mata Funda continuam mornos. Encoste a mão nos dois e afaste dois cães no caminho. É treino também: o nível dez não chega sozinho. Vai?",
+    "start": "Os dois marcos ficam na Mata Funda, a leste do bosque.",
+    "active": "Um marco fica ao norte da clareira e o outro a sudeste, na Mata Funda. Dois cães bastam.",
+    "ready": "E então, mornos ou frios?",
+    "handIn": "Contar sobre os marcos",
+    "thanks": "Mornos ainda. Enquanto estiverem assim, eu vigio daqui e você de lá. Tome um tônico e descanse.",
+    "reward": {
+      "xp": 40,
+      "coins": 0,
+      "potions": 1
+    }
   }
 ]

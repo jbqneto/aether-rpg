@@ -6,9 +6,11 @@ import {
   credit,
   currentQuest,
   deliver,
+  delivered,
   drink,
   goalCount,
   offeredQuest,
+  offers,
   openGoal,
   type Progress
 } from '../domain/progress';
@@ -95,7 +97,7 @@ export class Session {
     if (yes) accepted?.();
     if (!this.dialogue) after?.();
   }
-  private chat(id: NPC) {
+  private chat(id: NPC, after?: () => void) {
     const p = this.p;
     const speaker = actors[id];
     if (id === 'tomas')
@@ -111,14 +113,13 @@ export class Session {
           this.message('Vida restaurada');
         }
       );
-    const past = quests.slice(0, quests.indexOf(currentQuest(p)) + (p.quest.status === 'completed' ? 1 : 0));
-    const memory = past.filter((q) => q.giver === id).pop()?.after;
+    const memory = quests.slice(0, delivered(p)).filter((q) => q.giver === id).pop()?.after;
     const text =
       id === 'iren' && p.level === 10
         ? 'Você já pode escolher uma profissão quando o caminho se abrir no próximo capítulo. Ouviu o sino? A torre está vazia há trinta anos.'
         : (memory ??
           'Olhe para o inimigo e defenda quando ele se preparar. Solte a guarda para recuperar o fôlego. Golpeie logo depois do ataque dele.');
-    this.ask({ speaker, text, confirm: 'Continuar' });
+    this.ask({ speaker, text, confirm: 'Continuar' }, undefined, after);
   }
   private talk(id: NPC) {
     const p = this.p;
@@ -127,18 +128,22 @@ export class Session {
     const after = () => {
       if (id === 'tomas' ? p.hp < 100 : id === 'iren' && p.level === 10) this.chat(id);
     };
-    const offer = offeredQuest(p);
-    if (offer?.giver === id)
-      return this.ask(
-        { speaker, text: offer.offer, confirm: 'Aceitar missão', cancel: true },
-        () => {
-          accept(p);
-          this.message('Missão aceita · ' + offer.start);
-        },
-        after
-      );
+    const offer = offeredQuest(p, id);
+    if (offer) {
+      const propose = (then?: () => void) =>
+        this.ask(
+          { speaker, text: offer.offer, confirm: 'Aceitar missão', cancel: true },
+          () => {
+            accept(p, id);
+            this.message('Missão aceita · ' + offer.start);
+          },
+          then
+        );
+      // Uma tarefa repetível não atrasa a conversa que o jogador veio buscar no nível 10.
+      return offer.repeat && id === 'iren' && p.level === 10 ? this.chat(id, propose) : propose(after);
+    }
     const quest = currentQuest(p);
-    if (offer || quest.giver !== id || p.quest.status === 'completed') return this.chat(id);
+    if (quest.giver !== id || p.quest.status === 'not_started' || p.quest.status === 'completed') return this.chat(id);
     if (p.quest.status === 'accepted')
       return this.ask({ speaker, text: quest.active, confirm: 'Continuar' }, undefined, after);
     const { xp, coins, potions } = quest.reward;
@@ -149,7 +154,7 @@ export class Session {
         const reward = [
           'Recebido',
           xp + ' XP',
-          coins + ' moedas',
+          coins && coins + ' moedas',
           potions && potions + (potions > 1 ? ' tônicos' : ' tônico')
         ];
         this.ask({ speaker, text: quest.thanks, confirm: reward.filter(Boolean).join(' · ') }, undefined, after);
@@ -203,7 +208,8 @@ export class Session {
   }
   project(warning: string): SessionProjection {
     const { p, fight } = this;
-    const offer = offeredQuest(p);
+    const open = offers(p);
+    const offer = open.find((q) => !q.repeat);
     const quest = currentQuest(p);
     const o = this.near();
     const prompt = !o
@@ -224,7 +230,7 @@ export class Session {
           ? 'Volte a ' + actors[quest.giver]
           : p.level === 10
             ? 'Fale com Iren na praça'
-            : 'Treine no bosque · Nível 10';
+            : 'Procure ' + open.map((q) => actors[q.giver]).join(' ou ');
     return {
       x: Math.round(p.x),
       y: Math.round(p.y),
