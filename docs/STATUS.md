@@ -1,5 +1,12 @@
 # Status
 
+## HUD e retratos · 29/12/2026
+
+- Objetivo em destaque com o nome da área embaixo, moedas só com ícone e número, tônico em botão redondo com contador junto dos botões de ação, tela cheia em ícone. Os nomes acessíveis foram mantidos.
+- Diálogo com retrato maior saindo da moldura, botões alinhados ao texto e teclas E e Esc indicadas no desktop.
+- Os quatro retratos (herói, Maela, Tomas e Iren) já existiam. Iren foi reenquadrado sem a borda magenta, e o resto de recorte no retrato de Maela foi apagado. O ícone do tônico é um SVG original em `public/assets/ui/tonic.svg`.
+- `npm run check` (20 testes e build) e e2e completo passaram: 15 aprovados e 5 ignorados por perfil. Capturas conferidas em 873×393, 740×320 e 1280×720. Sem teste em celular físico.
+
 ## Rochas, tronco, samambaias e móveis v2 · 29/12/2026
 
 - Bosque com rochas pequenas e médias, tronco caído e 16 samambaias (sem colisão). Casa de Maela com duas estantes e tapetes. Pousada com balcão e dois barris.

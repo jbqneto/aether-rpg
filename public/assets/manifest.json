@@ -463,7 +463,11 @@
     },
     "iren": {
       "file": "ui/iren.png",
-      "source": "ai-generated-original, aether-art-t1c/v2"
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/props_v2.py"
+    },
+    "tonic": {
+      "file": "ui/tonic.svg",
+      "source": "original-hand-written-svg"
     }
   },
   "hero": {

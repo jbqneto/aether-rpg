@@ -1,4 +1,4 @@
-"""Importa os props v2: tira o magenta do recorte nas bordas. Uso: props_v2.py <pasta v2/assets/props>"""
+"""Importa props e o retrato de Iren da arte v2, sem o magenta do recorte. Uso: props_v2.py <pasta v2/assets>"""
 import sys
 from pathlib import Path
 from PIL import Image, ImageChops, ImageFilter
@@ -18,6 +18,9 @@ def clean(im):
 
 
 if __name__ == '__main__':
+    art = Path(sys.argv[1])
     for source, name in NAMES.items():
-        im = clean(Image.open(Path(sys.argv[1]) / f'{source}.png').convert('RGBA'))
+        im = clean(Image.open(art / f'props/{source}.png').convert('RGBA'))
         im.save(f'public/assets/props/{name}.png', optimize=True)
+    iren = clean(Image.open(art / 'ui/iren-retrato.png').convert('RGBA'))
+    iren.crop((70, 8, 446, 384)).resize((192, 192), Image.LANCZOS).save('public/assets/ui/iren.png', optimize=True)

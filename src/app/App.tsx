@@ -110,7 +110,7 @@ export function App() {
       {!blocked && fullscreenAvailable && <button className="fullscreen-button" aria-label={fullscreen ? 'Sair da tela cheia' : 'Tela cheia'} onClick={() => {
         if (fullscreen) { if (document.exitFullscreen) document.exitFullscreen(); else (document as Document & { webkitExitFullscreen?: () => void }).webkitExitFullscreen?.(); }
         else { const el = shellElement(host.current); if (el.requestFullscreen) el.requestFullscreen(); else (el as HTMLElement & { webkitRequestFullscreen?: () => void }).webkitRequestFullscreen?.(); }
-      }}>{fullscreen ? 'Sair' : 'Tela cheia'}</button>}
+      }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={fullscreen ? 'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6' : 'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6'} /></svg></button>}
       {blocked ? (
         <section className="orientation-overlay" role="status" data-testid="orientation-overlay">
           <div className="rotate-symbol" aria-hidden="true">
@@ -138,16 +138,19 @@ export function App() {
                     text={hud.next ? hud.xp + '/' + hud.next : 'Máx.'} />
                 </div>
                 <div className="purse">
-                  <span className="coins">{hud.coins} moedas</span>
+                  <span className="coins">{hud.coins}<span className="sr"> moedas</span></span>
                   <button
+                    className="tonic"
                     disabled={!!dialog || !hud.potions || hud.hp >= 100 || !hud.hp}
                     onClick={(e) => {
                       input.drink();
                       e.currentTarget.blur();
                     }}
                   >
-                    Tônico ×{hud.potions}
-                    {!device.mobile && <kbd>H</kbd>}
+                    <img src={art('tonic', 'svg')} alt="" />
+                    <span className="sr">Tônico </span>
+                    <b>×{hud.potions}</b>
+                    {!device.mobile && <kbd aria-hidden="true">H</kbd>}
                   </button>
                 </div>
               </section>
@@ -166,8 +169,14 @@ export function App() {
                 <p>{dialog.text}</p>
                 <button autoFocus onClick={() => input.reply('yes')}>
                   {dialog.confirm}
+                  {!device.mobile && <kbd aria-hidden="true">E</kbd>}
                 </button>
-                {dialog.cancel && <button onClick={() => input.reply('no')}>Agora não</button>}
+                {dialog.cancel && (
+                  <button onClick={() => input.reply('no')}>
+                    Agora não
+                    {!device.mobile && <kbd aria-hidden="true">Esc</kbd>}
+                  </button>
+                )}
               </section>
             </div>
           ) : (
