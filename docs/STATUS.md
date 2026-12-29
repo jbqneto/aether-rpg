@@ -1,5 +1,12 @@
 # Status
 
+## Interiores, Tomas e Iren na arte v2 · 29/12/2026
+
+- Tomas e Iren em oito direções. A folha traz uma pose por direção; `scripts/assets/props_v2.py` gera a respiração de quatro quadros.
+- Bancada e caldeirão na casa de Maela, cama na pousada e piso de madeira nos dois interiores. Colisões e portais iguais.
+- `npm run check` passou (32 testes) e o e2e completo passou nos dois perfis (24 aprovados, 6 ignorados por perfil).
+- Ainda em pixel art: Maela, os dois inimigos, mesa e tapete da pousada, plantas e parede dos interiores. A pedra entregue não tem uso no mapa.
+
 ## Correções da partida em 873×393 · 29/12/2026
 
 - Cinco missões e o treino jogados no Chromium com toque real, em dois estilos. Medidas e ressalvas em [PACING.md](PACING.md).

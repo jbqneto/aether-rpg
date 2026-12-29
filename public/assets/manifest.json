@@ -104,8 +104,9 @@
     },
     "wood": {
       "file": "tilesets/wood.png",
-      "width": 32,
-      "height": 32,
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/props_v2.py",
+      "width": 160,
+      "height": 160,
       "seamless": true
     },
     "forest": {
@@ -175,13 +176,16 @@
     },
     "bed": {
       "file": "props/bed.png",
-      "width": 64,
-      "height": 64,
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/props_v2.py",
+      "width": 128,
+      "height": 160,
       "pivot": {
-        "x": 32,
-        "y": 54
+        "x": 64,
+        "y": 146
       },
-      "category": "interior"
+      "scale": 0.66,
+      "category": "interior",
+      "shadow": 62
     },
     "herbalist": {
       "file": "props/herbalist.png",
@@ -435,6 +439,32 @@
       "scale": 0.5,
       "category": "landmark",
       "shadow": 58
+    },
+    "workbench": {
+      "file": "props/workbench.png",
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/props_v2.py",
+      "width": 192,
+      "height": 128,
+      "pivot": {
+        "x": 96,
+        "y": 114
+      },
+      "scale": 0.5,
+      "category": "interior",
+      "shadow": 80
+    },
+    "cauldron": {
+      "file": "props/cauldron.png",
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/props_v2.py",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 114
+      },
+      "scale": 0.66,
+      "category": "interior",
+      "shadow": 52
     }
   },
   "humans": [
