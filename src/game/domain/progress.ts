@@ -1,4 +1,4 @@
-import { costs, maps, origin, potion, sites, spawns, free } from '../content/world';
+import { costs, maps, names, origin, potion, sites, spawns, free } from '../content/world';
 import { isFoe, quests, type Quest } from '../content/quests';
 
 const startPotions = 2;
@@ -108,7 +108,7 @@ export function valid(data: unknown): data is Progress {
   if (
     !p ||
     typeof p.area !== 'string' ||
-    !['town', 'forest', 'inn', 'herbalist-house'].includes(p.area) ||
+    !Object.hasOwn(names, p.area) ||
     !Number.isFinite(p.x) ||
     !Number.isFinite(p.y) ||
     !free(p.area, p.x, p.y) ||

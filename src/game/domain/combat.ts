@@ -34,8 +34,8 @@ function spawn(site: (typeof spawns)[number]) {
     death: 0
   };
 }
-/** A vila e as casas são áreas seguras: a espada só sai da bainha no bosque. */
-export const canAttack = (area: Area) => area === 'forest';
+/** A vila e as casas são áreas seguras: a espada só sai da bainha nas matas. */
+export const canAttack = (area: Area) => area === 'forest' || area === 'deep-forest';
 export type Enemy = ReturnType<typeof spawn>;
 export class Combat {
   foes = spawns.map(spawn);
@@ -77,8 +77,7 @@ export class Combat {
     const step = dt * (this.guard || this.swing ? 70 : 166);
     const next = { x: p.x + v.x * step, y: p.y + v.y * step };
     const crowded =
-      p.area === 'forest' &&
-      this.foes.some((f) => f.hp > 0 && distance(next, f) < Math.min(28, distance(p, f)));
+      this.foes.some((f) => f.site.area === p.area && f.hp > 0 && distance(next, f) < Math.min(28, distance(p, f)));
     if (!crowded) move(p, p.area, v, step);
     const contact = this.swing > 0.3 && this.swing - dt <= 0.3;
     this.swing = Math.max(0, this.swing - dt);
@@ -88,13 +87,13 @@ export class Combat {
         f.death = Math.max(0, f.death - dt);
         const left = (p.respawn[id] ?? 0) - dt;
         if (left > 0) p.respawn[id] = left;
-        else if (p.area !== 'forest' || distance(p, f.site) > 100) {
+        else if (p.area !== f.site.area || distance(p, f.site) > 100) {
           delete p.respawn[id];
           Object.assign(f, spawn(f.site));
         }
         continue;
       }
-      if (p.area !== 'forest') continue;
+      if (p.area !== f.site.area) continue;
       const stats = species[f.kind];
       f.hurt = Math.max(0, f.hurt - dt);
       f.recover = Math.max(0, f.recover - dt);
@@ -118,7 +117,7 @@ export class Combat {
           if (f.kind === 'moss-hound') {
             const a = (f.dir * Math.PI) / 4;
             for (let i = 0; i < 5 && distance(f, p) > 33; i++)
-              move(f, 'forest', { x: -Math.sin(a), y: Math.cos(a) }, 7);
+              move(f, p.area, { x: -Math.sin(a), y: Math.cos(a) }, 7);
           }
           if (distance(f, p) <= 46 && front(f, f.dir, p)) {
             const blocked = this.guard && front(p, this.dir, f);
@@ -145,7 +144,7 @@ export class Combat {
         f.wind = stats.windup;
         continue;
       }
-      move(f, 'forest', dir, Math.min(d, dt * (chase ? stats.speed : 26)));
+      move(f, p.area, dir, Math.min(d, dt * (chase ? stats.speed : 26)));
       f.moving = true;
     }
   }

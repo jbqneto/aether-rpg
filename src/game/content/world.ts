@@ -1,5 +1,6 @@
 import town from '../../../public/assets/maps/town.json';
 import forest from '../../../public/assets/maps/forest.json';
+import deep from '../../../public/assets/maps/deep-forest.json';
 import inn from '../../../public/assets/maps/inn.json';
 import house from '../../../public/assets/maps/herbalist-house.json';
 import type { Vector2 } from '../domain/vector';
@@ -7,6 +8,7 @@ import type { Vector2 } from '../domain/vector';
 export const names = {
   town: 'Vila do Cobre',
   forest: 'Bosque do Orvalho',
+  'deep-forest': 'Mata Funda',
   inn: 'Pousada',
   'herbalist-house': 'Casa de Maela'
 };
@@ -38,7 +40,7 @@ function map(data: typeof town) {
         !Number.isFinite(o.x + o.y) ||
         !(
           o.type === 'herb' ||
-          (o.type === 'portal' && Object.hasOwn(names, o.name)) ||
+          ((o.type === 'portal' || o.type === 'arrival') && Object.hasOwn(names, o.name)) ||
           (o.type === 'npc' && Object.hasOwn(actors, o.name)) ||
           Object.hasOwn(species, o.type)
         )
@@ -58,6 +60,7 @@ function map(data: typeof town) {
 export const maps = {
   town: map(town),
   forest: map(forest),
+  'deep-forest': map(deep),
   inn: map(inn),
   'herbalist-house': map(house)
 };
@@ -69,9 +72,19 @@ export const sites = Object.entries(maps).flatMap(([area, m]) =>
 );
 if (new Set(sites.map((s) => s.name)).size !== sites.length) throw Error('Locais repetidos');
 export const spawns = sites.filter((s) => Object.hasOwn(species, s.type));
+/** Onde o herói aparece ao vir de `from`. Sem ponto próprio, a chegada é na vertical do portal. */
+export function arrival(area: Area, from: Area) {
+  const { objects } = maps[area];
+  const portal = objects.find((o) => o.type === 'portal' && o.name === from)!;
+  const { x, y } = objects.find((o) => o.type === 'arrival' && o.name === from) ?? {
+    x: portal.x,
+    y: portal.y + (area === 'town' ? 72 : -72)
+  };
+  return { x, y, dir: { x: x - portal.x, y: y - portal.y } };
+}
 export function free(area: Area, x: number, y: number) {
   const m = maps[area];
-  const inset = area === 'town' || area === 'forest' ? 42 : 25;
+  const inset = area === 'inn' || area === 'herbalist-house' ? 25 : 42;
   return (
     x >= inset &&
     x <= m.width - inset &&

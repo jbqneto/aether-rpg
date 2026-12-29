@@ -446,6 +446,7 @@
   "maps": [
     "maps/town.json",
     "maps/forest.json",
+    "maps/deep-forest.json",
     "maps/inn.json",
     "maps/herbalist-house.json"
   ],

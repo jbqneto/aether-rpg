@@ -1,5 +1,5 @@
-import { actors, costs, distance, maps, names, type NPC, type Area } from '../content/world';
-import { canAttack, Combat } from '../domain/combat';
+import { actors, arrival, costs, distance, maps, names, type NPC, type Area } from '../content/world';
+import { canAttack, Combat, facing } from '../domain/combat';
 import { holdPortal, portalSeconds } from '../domain/portal';
 import {
   accept,
@@ -169,9 +169,9 @@ export class Session {
   }
   private travel(dest: Area) {
     const p = this.p;
-    const back = maps[dest].objects.find((a) => a.type === 'portal' && a.name === p.area)!;
-    Object.assign(p, { area: dest, x: back.x, y: back.y + (dest === 'town' ? 72 : -72) });
-    this.fight.dir = dest === 'town' ? 0 : 4;
+    const { x, y, dir } = arrival(dest, p.area);
+    Object.assign(p, { area: dest, x, y });
+    this.fight.dir = facing(dir);
     this.fight.guard = false;
     this.portalHold = 0;
     this.message(names[dest], 1.6);

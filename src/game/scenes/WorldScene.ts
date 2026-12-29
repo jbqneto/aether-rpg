@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { InputPort } from '../application/input';
 import { Session, type SessionOutputPort } from '../application/session';
 import { IndexedDbSaveRepository } from '../adapters/IndexedDbSaveRepository';
-import { actors, maps, species, type Area } from '../content/world';
+import { actors, maps, names, species, type Area } from '../content/world';
 import { newGame, openGoal } from '../domain/progress';
 import { directions, facing } from '../domain/combat';
 import hero from '../../../public/assets/characters/adventurer/character.json';
@@ -26,6 +26,17 @@ type Prop = {
   shadow?: number;
 };
 const props: Record<string, Prop> = manifest.props;
+
+/** Placas curtas; as demais usam o nome da área de destino. */
+const signs: Record<string, string> = {
+  'town>herbalist-house': 'Maela',
+  'town>forest': '↑ Bosque',
+  'forest>town': '↓ Vila',
+  'inn>town': '↓ Vila',
+  'herbalist-house>town': '↓ Vila',
+  'forest>deep-forest': 'Mata Funda →',
+  'deep-forest>forest': '← Bosque'
+};
 
 export class WorldScene extends Phaser.Scene {
   private session?: Session;
@@ -124,6 +135,10 @@ export class WorldScene extends Phaser.Scene {
     const ground = this.textures.createCanvas('ground', m.width, m.height)!;
     const g = ground.context;
     paintGround(g, m, image, p.area === 'town' ? { x: 512, y: 385 } : undefined);
+    if (p.area === 'deep-forest') {
+      g.fillStyle = '#0f2b4a33';
+      g.fillRect(0, 0, m.width, m.height);
+    }
     for (const [i, tile] of m.tiles.entries())
       if ((tile === 1 || tile === 4) && (i * 73) % 137 < 10)
         g.drawImage(image('flowers'), (i * 32) % m.width, Math.floor((i * 32) / m.width) * 32);
@@ -140,7 +155,7 @@ export class WorldScene extends Phaser.Scene {
     this.tall = [];
     g.fillStyle = inside ? '#2a180f47' : '#17352f47';
     for (const o of m.props) {
-      const type = o.type === 'tree' && p.area === 'forest' ? 'tree-forest' : o.type;
+      const type = o.type === 'tree' && p.area !== 'town' ? 'tree-forest' : o.type;
       const { shadow } = props[type]!;
       if (shadow) {
         g.beginPath();
@@ -159,16 +174,11 @@ export class WorldScene extends Phaser.Scene {
       if (o.type === 'herb')
         this.plants.set(o.name, this.add.image(o.x, o.y, 'herb').setOrigin(0.5, 1).setDepth(o.y));
       if (o.type === 'portal') {
-        const title =
-          o.name === 'town'
-            ? '↓ Vila'
-            : o.name === 'inn'
-              ? 'Pousada'
-              : o.name === 'forest'
-                ? '↑ Bosque'
-                : 'Maela';
+        // Nas saídas laterais, a placa sobe para não ficar sob os botões do celular.
+        const side = m.objects.some((a) => a.type === 'arrival' && a.name === o.name);
+        const title = signs[p.area + '>' + o.name] ?? names[o.name as Area];
         const sign = this.add
-          .text(o.x, o.y + (o.name === 'town' ? -16 : 12), title, {
+          .text(o.x, o.y + (side ? -44 : o.name === 'town' ? -16 : 12), title, {
             fontFamily: 'Georgia, serif',
             fontStyle: 'bold',
             fontSize: '24px',
@@ -188,7 +198,9 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     this.player = this.figure(p.x, p.y, hero.id);
-    this.enemies = p.area === 'forest' ? fight.foes.map((f) => this.figure(f.x, f.y, f.kind)) : [];
+    this.enemies = fight.foes
+      .filter((f) => f.site.area === p.area)
+      .map((f) => this.figure(f.x, f.y, f.kind));
     this.shadows = this.add.graphics().setDepth(1);
     this.effects = this.add.graphics().setDepth(1600);
     this.resize();
@@ -271,8 +283,9 @@ export class WorldScene extends Phaser.Scene {
       if (s.visible)
         g.lineStyle(2, 0xffdf71, 0.85).strokeCircle(s.x, s.y - 10, 15 + 2 * Math.sin(5 * t));
     });
+    const foes = c.foes.filter((f) => f.site.area === p.area);
     this.enemies.forEach((s, i) => {
-      const f = c.foes[i]!,
+      const f = foes[i]!,
         stats = species[f.kind];
       s.setPosition(f.x, f.y).setVisible(!!(f.hp || f.death));
       if (!s.visible) return;

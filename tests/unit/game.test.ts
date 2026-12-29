@@ -2,7 +2,7 @@ import { it, expect } from 'vitest';
 import { newGame, credit, deliver, drink, earn, valid } from '../../src/game/domain/progress';
 import { Combat } from '../../src/game/domain/combat';
 import { envelope, restore } from '../../src/game/application/save';
-import { costs, free, maps, spawns, species, type Area, type Species } from '../../src/game/content/world';
+import { arrival, costs, distance, free, maps, spawns, species, type Area, type Species } from '../../src/game/content/world';
 import { Session } from '../../src/game/application/session';
 import { InputBuffer } from '../../src/game/application/input';
 
@@ -10,11 +10,12 @@ it('maps have usable spawns and reciprocal exits', () => {
   for (const [area, map] of Object.entries(maps)) {
     for (const o of map.objects.filter((o) => o.type === 'portal')) {
       const dest = o.name as keyof typeof maps;
-      const back = maps[dest].objects.find((a) => a.name === area)!;
-      expect(free(dest, back.x, back.y + (dest === 'town' ? 72 : -72))).toBe(true);
+      const { x, y } = arrival(dest, area as Area);
+      expect(free(dest, x, y)).toBe(true);
+      expect(maps[dest].objects.some((a) => a.type === 'portal' && distance(a, { x, y }) <= 58)).toBe(false);
     }
   }
-  for (const s of spawns) expect(free('forest', s.x, s.y)).toBe(true);
+  for (const s of spawns) expect(free(s.area, s.x, s.y)).toBe(true);
 });
 it('counts only distinct accepted objectives and delivers once after reload', () => {
   const p = newGame();
@@ -127,7 +128,8 @@ it('does not respawn a defeated enemy on reload or advance during a pause', () =
 });
 
 it('models the progression range without a time gate', () => {
-  const xpPerCircuit = spawns.reduce((total, s) => total + species[s.type as Species].xp, 0);
+  const nearby = spawns.filter((s) => s.area === 'forest');
+  const xpPerCircuit = nearby.reduce((total, s) => total + species[s.type as Species].xp, 0);
   const circuits = Math.ceil((costs.reduce((a, b) => a + b) - 125) / xpPerCircuit);
   expect(circuits).toBe(204);
   const hours = [105, 72, 55].map((seconds) => (600 + seconds * circuits) / 3600);
@@ -155,7 +157,9 @@ it('fills the portal progress while standing still and switches after 1.2 second
     ['town', 800, 380, 'inn'],
     ['town', 512, 135, 'forest'],
     ['inn', 224, 250, 'town'],
-    ['forest', 576, 700, 'town']
+    ['forest', 576, 700, 'town'],
+    ['forest', 1070, 384, 'deep-forest'],
+    ['deep-forest', 80, 384, 'forest']
   ] as const) {
     const s = at(area, x, y);
     expect(s.portalProgress).toBe(0);
@@ -211,4 +215,41 @@ it('swings the sword only outside town', () => {
     run(s, 0.02, { attack: true });
     expect(s.fight.swing > 0).toBe(swings);
   }
+});
+
+it('keeps every exit, foe and mission object reachable on foot', () => {
+  for (const [name, map] of Object.entries(maps)) {
+    const area = name as Area;
+    const first = map.objects.find((o) => o.type === 'portal')!;
+    const start = arrival(area, first.name as Area);
+    const seen = new Set<string>();
+    const queue = [[start.x, start.y] as const];
+    for (const [x, y] of queue)
+      for (const [dx, dy] of [[8, 0], [-8, 0], [0, 8], [0, -8]] as const) {
+        const key = x + dx + ',' + (y + dy);
+        if (seen.has(key) || !free(area, x + dx, y + dy)) continue;
+        seen.add(key);
+        queue.push([x + dx, y + dy]);
+      }
+    for (const o of map.objects)
+      expect([o.name, queue.some(([x, y]) => distance(o, { x, y }) <= 40)]).toEqual([o.name, true]);
+  }
+});
+it('fights only the foes of the current forest and arrives there in safety', () => {
+  const { x, y } = arrival('deep-forest', 'forest');
+  const s = at('deep-forest', x, y);
+  run(s, 8);
+  expect(s.p.hp).toBe(100);
+  expect(s.fight.foes.some((f) => f.wind || f.recover)).toBe(false);
+  // Mesmas coordenadas de um inimigo do bosque: aqui ele não existe.
+  const ghost = spawns.find((f) => f.name === 'fang-a')!;
+  s.p.x = ghost.x;
+  s.p.y = ghost.y + 30;
+  run(s, 2);
+  expect(s.p.hp).toBe(100);
+  const p = at('deep-forest', 616, 395);
+  p.fight.dir = 4;
+  for (let i = 0; i < 6; i++) run(p, 0.7, { attack: true, defend: false });
+  expect(p.p.respawn).toHaveProperty('moss-0');
+  expect(p.p.xp).toBe(5);
 });
