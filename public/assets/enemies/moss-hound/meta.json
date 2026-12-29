@@ -20,13 +20,13 @@
   "actions": {
     "idle": {
       "file": "idle.png",
-      "frameCount": 4,
+      "frameCount": 8,
       "fps": 6,
       "loop": true
     },
     "walk": {
       "file": "walk.png",
-      "frameCount": 6,
+      "frameCount": 8,
       "fps": 11,
       "loop": true
     },
@@ -50,5 +50,6 @@
       "loop": false
     }
   },
-  "scale": 0.5
+  "scale": 0.5,
+  "stride": 29
 }

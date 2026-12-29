@@ -80,8 +80,8 @@
         "death": "enemies/moss-hound/death.png"
       },
       "frameCounts": {
-        "idle": 4,
-        "walk": 6,
+        "idle": 8,
+        "walk": 8,
         "attack": 6,
         "hurt": 2,
         "death": 4

@@ -1,5 +1,6 @@
 """Corta Maela, a sentinela-broto e o cão-de-musgo das folhas do Flow em células de 160 px. Uso: figures_v2.py <pasta v2/flow>"""
 import json
+import math
 import sys
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
@@ -10,6 +11,23 @@ DIRECTIONS = ['S', 'SW', 'W', 'NW', 'N', 'NE', 'E', 'SE']
 MIRRORED = (1, 2, 3)
 BACK = (3, 4, 5)
 BREATH = [1, 1.008, 1.016, 1.008]
+# Para onde a passada vai em cada direção, já no lado sem espelho. Ao norte e ao sul ela sai um pouco de lado, como o corpo.
+HEADING = [(0.45, 0.45), (0.7, 0.32), (1, 0), (0.7, -0.32), (0.45, -0.45), (0.7, -0.32), (1, 0), (0.7, 0.32)]
+# Pernas do cão em pé, da mais distante à mais próxima, em px da folha: contorno, quadril, sola, centro e
+# metade da passada, fase no ciclo e o membro pintado atrás do corpo, que a arte não mostra.
+LEGS = [
+    dict(outline=[(1142, 1020), (1170, 1032), (1217, 1030), (1217, 1080), (1169, 1080), (1150, 1047)],
+         hip=975, sole=1073, rest=10, reach=62, phase=0, limb=[(1105, 965), (1185, 965), (1192, 1040), (1150, 1062)]),
+    dict(outline=[(1267, 1020), (1315, 1060), (1385, 1037), (1472, 1055), (1472, 1122), (1342, 1122), (1342, 1085)],
+         hip=990, sole=1115, rest=-30, reach=70, phase=0.5, limb=[(1265, 975), (1370, 975), (1405, 1050), (1352, 1086)]),
+    dict(outline=[(830, 930), (1002, 930), (1001, 962), (965, 1011), (945, 1110), (830, 1110)],
+         hip=930, sole=1096, rest=25, reach=80, phase=0.5, limb=[]),
+    dict(outline=[(1012, 965), (1150, 965), (1138, 1005), (1150, 1047), (1168, 1080), (1215, 1110), (1215, 1165),
+                  (1085, 1165), (1080, 1080), (1012, 1030)],
+         hip=965, sole=1152, rest=-20, reach=80, phase=0, limb=[])]
+# Barriga atrás das pernas próximas, que aparece quando elas se afastam.
+BELLY = [[(1020, 945), (1150, 945), (1180, 1024), (1100, 1015), (1035, 985)],
+         [(915, 920), (1010, 920), (1000, 965), (965, 980), (915, 975)]]
 
 
 def cut(im, seed):
@@ -46,6 +64,62 @@ def frame(im, x, ground, size, stretch=1.0, angle=0.0, hinge=0, alpha=1.0):
     return cell
 
 
+def breathe(im, floor, rise, count=8):
+    """Sobe só o dorso, acima de `floor`; patas e focinho ficam parados."""
+    top = im.getbbox()[1]
+    out = []
+    for i in range(count):
+        s = 1 + rise * (1 - math.cos(2 * math.pi * i / count)) / 2 / (floor - top)
+        back = im.transform((im.width, floor), Image.AFFINE, (1, 0, 0, 0, 1 / s, floor - floor / s), Image.BICUBIC)
+        pose = im.copy()
+        pose.paste(back, (0, 0))
+        out.append(pose)
+    return out
+
+
+def trot(im, heading, count=8):
+    """Trote: as patas em diagonal apoiam juntas. A pata apoiada recua no ritmo do corpo e a outra avança no ar."""
+    body, legs = im.copy(), []
+    for leg in LEGS:
+        mask = Image.new('L', im.size)
+        ImageDraw.Draw(mask).polygon(leg['outline'], fill=255)
+        part = im.copy()
+        part.putalpha(ImageChops.darker(im.getchannel('A'), mask))
+        body.putalpha(ImageChops.subtract(body.getchannel('A'), mask))
+        if leg['limb']:
+            limb = Image.new('RGBA', im.size)
+            ImageDraw.Draw(limb).polygon(leg['limb'], fill='#234a3b', outline='#10231d', width=5)
+            part = Image.alpha_composite(limb, part)
+        legs.append(part)
+    belly = Image.new('RGBA', im.size)
+    for shape in BELLY:
+        ImageDraw.Draw(belly).polygon(shape, fill='#34552a')
+    body = Image.alpha_composite(belly, body)
+    out = []
+    for i in range(count):
+        # O corpo baixa no contato e sobe na passagem, duas vezes por ciclo.
+        bob = round(7 * math.cos(4 * math.pi * i / count))
+        pose = Image.new('RGBA', im.size)
+        for n, (leg, part) in enumerate(zip(LEGS, legs)):
+            if n == 2:
+                pose.alpha_composite(ImageChops.offset(body, 0, bob))
+            q = (i / count + leg['phase']) % 1
+            swing = (q - 0.5) * 2 * math.pi
+            reach, lift = (1 - 4 * q, 0) if q < 0.5 else (-math.cos(swing), 34 * math.sin(swing))
+            shift = leg['rest'] + reach * leg['reach'] * heading[0]
+            sole, hip = leg['sole'] + reach * leg['reach'] * heading[1] - lift, leg['hip'] + bob
+            moved = Image.new('RGBA', im.size)
+            for y in range(hip, round(sole) + 14, 2):
+                t = (y - hip) / (sole - hip)
+                source = round(leg['hip'] + t * (leg['sole'] - leg['hip']) if t < 1 else leg['sole'] + y - sole)
+                bend = min(1, t / 0.8)
+                bend = (bend + bend * bend * (3 - 2 * bend)) / 2
+                moved.paste(part.crop((0, source, im.width, source + 2)), (round(shift * bend), y))
+            pose.alpha_composite(moved)
+        out.append(pose)
+    return out
+
+
 def save(folder, name, action, rows):
     sheet = Image.new('RGBA', (CELL * len(rows[0]), CELL * len(rows)))
     for r, row in enumerate(rows):
@@ -55,9 +129,9 @@ def save(folder, name, action, rows):
     sheet.quantize(256, Image.Quantize.FASTOCTREE).save(f'public/assets/{folder}/{name}/{action}.png', optimize=True)
 
 
-def describe(folder, name, actions):
+def describe(folder, name, actions, **extra):
     meta = dict(schemaVersion=2, id=name, frameWidth=CELL, frameHeight=CELL, pivot=dict(x=PX, y=PY),
-                directions=DIRECTIONS, actions=actions, scale=SCALE)
+                directions=DIRECTIONS, actions=actions, scale=SCALE, **extra)
     Path(f'public/assets/{folder}/{name}/meta.json').write_text(json.dumps(meta, indent=2) + '\n')
     return meta
 
@@ -73,21 +147,27 @@ def maela(flow):
     describe('npcs', 'maela', dict(idle=dict(file='idle.png', frameCount=4, fps=4, loop=True)))
 
 
-def enemy(name, side, front, back, step, tilt):
+def enemy(name, side, front, back, step, tilt, trots=False, **extra):
     """Repouso, preparo e golpe viram cinco ações; o passo balança a figura sobre um pé de cada vez.
 
+    Com `trots`, o passo é o trote das quatro patas, e o repouso respira só pelo dorso.
     `front` (S) e `back` (NW, N, NE) trocam só as poses que têm vista própria; as outras vêm de `side`.
     """
-    def animate(poses):
+    def animate(poses, heading):
         def draw(pose, *args, **kw):
             return frame(*poses[pose], *args, **kw)
+        if trots:
+            idle = [frame(im, *poses['rest'][1:4]) for im in breathe(poses['rest'][0], *poses['rest'][4])]
+            walk = [frame(im, *poses['walk'][1:]) for im in trot(poses['walk'][0], heading)]
+        else:
+            idle = [draw('rest', s) for s in BREATH]
+            walk = [draw('walk', 1, foot * tilt * lift, foot * -step) for foot in (1, -1) for lift in (0, 1, 0.6)]
         return dict(
-            idle=[draw('rest', s) for s in BREATH],
-            walk=[draw('walk', 1, foot * tilt * lift, foot * -step) for foot in (1, -1) for lift in (0, 1, 0.6)],
+            idle=idle, walk=walk,
             attack=[draw('ready'), draw('ready', 0.95), draw('ready', 0.9), draw('strike'), draw('strike'), draw('ready')],
             hurt=[draw('hurt', 0.96, 8, -step), draw('hurt', 1, 4, -step)],
             death=[draw('fall', s, alpha=a) for s, a in ((1, 1), (0.82, 0.8), (0.62, 0.5), (0.42, 0.25))])
-    views = [animate(side | (front if d == 0 else back if d in BACK else {})) for d in range(8)]
+    views = [animate(side | (front if d == 0 else back if d in BACK else {}), HEADING[d]) for d in range(8)]
     actions = views[0]
     fps = dict(idle=6, walk=11, attack=12, hurt=12, death=8)
     for action in actions:
@@ -95,7 +175,7 @@ def enemy(name, side, front, back, step, tilt):
              [[ImageOps.mirror(c) if d in MIRRORED else c for c in view[action]] for d, view in enumerate(views)])
     meta = describe('enemies', name, {
         a: dict(file=f'{a}.png', frameCount=len(c), fps=fps[a], loop=a in ('idle', 'walk'),
-                **(dict(contactFrameIndex=3) if a == 'attack' else {})) for a, c in actions.items()})
+                **(dict(contactFrameIndex=3) if a == 'attack' else {})) for a, c in actions.items()}, **extra)
     path = Path('public/assets/manifest.json')
     manifest = json.loads(path.read_text())
     manifest['enemies'][name] = dict(
@@ -133,13 +213,21 @@ def hound(flow):
     # Colunas inteiras, porque as folhas soltas do bote não tocam o corpo.
     poses = {pose: (im.crop((left, 0, right, im.height)), (right - left) / 2, 1148, 116 / 645)
              for pose, (left, right) in dict(rest=(60, 790), ready=(820, 1480), strike=(1515, 2240)).items()}
-    poses |= dict(walk=poses['ready'], hurt=poses['ready'], fall=poses['rest'])
+    # O trote usa as coordenadas da folha inteira, então só apaga as outras figuras.
+    alone = Image.new('RGBA', im.size)
+    alone.paste(im.crop((820, 0, 1480, im.height)), (820, 0))
+    poses |= dict(walk=(alone, 1150, 1148, 116 / 645), hurt=poses['ready'], fall=poses['rest'])
     # As vistas novas são do cão deitado; de pé e no bote, todas as direções usam a de lado.
+    # O último item do repouso é (altura a partir da qual o dorso respira, quanto sobe).
     im = Image.open(flow / 'cao-musgo-frente-flow-2k.png').convert('RGBA')
     front = (im, 1152, 1390, 127 / 1977)
     im = Image.open(flow / 'cao-musgo-costas-flow-2k.png').convert('RGBA')
-    back = (im, 1183, 1450, 100 / 1424)
-    enemy('moss-hound', poses, dict(rest=front, fall=front), dict(rest=back), 40, 3.5)
+    back = (im, 1183, 1450, 100 / 1424, (900, 32))
+    rest = poses['rest'] + ((900, 13),)
+    # Meia passada de 80 px da folha, apoio em metade do ciclo: 29 px do mundo por ciclo sem a pata escorregar.
+    stride = round(4 * 80 * 116 / 645 * SCALE)
+    enemy('moss-hound', poses | dict(rest=rest), dict(rest=front + ((690, 34),), fall=front), dict(rest=back), 40, 0,
+          trots=True, stride=stride)
 
 
 if __name__ == '__main__':

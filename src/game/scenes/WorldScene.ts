@@ -44,6 +44,7 @@ export class WorldScene extends Phaser.Scene {
   private player!: Picture;
   private npc?: Picture;
   private enemies: Picture[] = [];
+  private walked: number[] = [];
   private tall: Picture[] = [];
   private plants = new Map<string, Picture>();
   private shadows!: Phaser.GameObjects.Graphics;
@@ -206,7 +207,9 @@ export class WorldScene extends Phaser.Scene {
     this.resize();
   }
   private pose(sprite: Picture, id: string, dir: number, action: string, frame: number) {
-    this.shadows.fillEllipse(sprite.x, sprite.y - 2, 30, 10);
+    // O cão tem quatro apoios: a sombra precisa alcançar as patas.
+    if (id === hound.id) this.shadows.fillEllipse(sprite.x, sprite.y - 3, 50, 15);
+    else this.shadows.fillEllipse(sprite.x, sprite.y - 2, 30, 10);
     const key = id + action;
     const count = (this.textures.get(key).frameTotal - 1) / directions.length;
     const index = dir * count + (Math.floor(frame) % count);
@@ -288,6 +291,8 @@ export class WorldScene extends Phaser.Scene {
     this.enemies.forEach((s, i) => {
       const f = foes[i]!,
         stats = species[f.kind];
+      // As patas do cão seguem o chão percorrido; por tempo, elas escorregariam.
+      if (f.moving) this.walked[i] = (this.walked[i] ?? 0) + Math.hypot(f.x - s.x, f.y - s.y);
       s.setPosition(f.x, f.y).setVisible(!!(f.hp || f.death));
       if (!s.visible) return;
       const impact = f.recover > stats.recovery - 0.25;
@@ -310,7 +315,9 @@ export class WorldScene extends Phaser.Scene {
               ? (0.16 - f.hurt) * 12
               : f.recover
                 ? 0
-                : t * (f.moving ? 11 : 6);
+                : f.moving && f.kind === 'moss-hound'
+                  ? ((this.walked[i] ?? 0) / hound.stride) * hound.actions.walk.frameCount
+                  : t * (f.moving ? 11 : 6);
       this.pose(s, f.kind, f.dir, act, Math.max(0, phase));
       s.setAlpha(f.hurt ? 0.65 : 1);
       if (f.wind)

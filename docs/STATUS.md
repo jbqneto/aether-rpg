@@ -1,5 +1,13 @@
 # Status
 
+## Passo do cão-de-musgo · 29/12/2026
+
+- O cão balançava inteiro, com as patas paradas. Agora trota em 8 quadros nas oito direções: as patas em diagonal apoiam juntas, recuam no chão e avançam no ar, e o corpo baixa no contato e sobe na passagem. As patas foram recortadas da pose em pé por `scripts/assets/figures_v2.py`, sem arte nova.
+- O quadro do passo segue a distância percorrida (29 px por ciclo, em `meta.json`), e não o tempo. A sombra do cão ficou mais larga, até as patas.
+- Deitado, só o dorso respira; patas e focinho ficam parados.
+- Limite: para o norte e o sul a passada é mais curta do que o chão percorrido, então ainda há algum deslize; e, para o norte, o cão em pé continua mostrando o rosto.
+- `npm run check` passou (39 testes) e o e2e completo passou nos dois perfis. Velocidade, alcance, dano e tempos iguais.
+
 ## Teste da missão 1 sem passar do ponto · 29/12/2026
 
 - O percurso soltava o comando tarde quando a máquina estava carregada, e o herói travava na quina da pousada ou encostado em Iren. Agora ele desacelera antes do alvo (meia força no joystick, guarda no teclado), cruza a vila pela rua de baixo e fala com Iren de um pouco mais longe. Nenhuma verificação saiu.
