@@ -1,5 +1,11 @@
 # Status
 
+## Teste da missão 1 sem passar do ponto · 29/12/2026
+
+- O percurso soltava o comando tarde quando a máquina estava carregada, e o herói travava na quina da pousada ou encostado em Iren. Agora ele desacelera antes do alvo (meia força no joystick, guarda no teclado), cruza a vila pela rua de baixo e fala com Iren de um pouco mais longe. Nenhuma verificação saiu.
+- Prova com 150 ms de atraso forçado ao soltar, só no trecho da vila: a versão antiga falhou 2 de 2 no celular; a nova passou 2 de 2 no celular e 4 de 4 no desktop.
+- `npm run check` passou (39 testes) e o e2e completo passou nos dois perfis.
+
 ## Frente e costas do cão-de-musgo · 29/12/2026
 
 - Deitado, o cão usa a vista de frente para o sul e a de costas para o norte, noroeste e nordeste. As costas aparecem quando ele volta ao posto vindo do sul. A queda usa a frente, como as poses de pé que vêm antes dela.
