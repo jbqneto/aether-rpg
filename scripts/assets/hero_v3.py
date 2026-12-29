@@ -136,36 +136,19 @@ def walk(d, i):
     return body(d, legs(d, {1: phase(i / 8), -1: phase(i / 8 + 0.5)}, bob), 0, bob)
 
 
-def arm(d, angle, reach=1.0):
-    """Braço direito com a espada; angle relativo à frente, em graus."""
-    im, g = layer()
-    fx, fy = FACING[d]
-    a = math.atan2(fy, fx) + math.radians(angle)
-    ux, uy = math.cos(a), math.sin(a) * 0.72
-    sx, sy = PX - fy * (11 if fy > -0.5 else 16), PY - 62 + fx * 2
-    hand = (sx + ux * 17 * reach, sy + 9 + uy * 17 * reach)
-    elbow = ((sx + hand[0]) / 2, (sy + hand[1]) / 2 + 3)
-    tip = (hand[0] + ux * 40, hand[1] + uy * 40)
-    base = (hand[0] + ux * 5, hand[1] + uy * 5)
-    limb(g, base, tip, 4.6, STEEL)
-    g.line([(base[0] * K, (base[1] - 1) * K), (tip[0] * K, (tip[1] - 1) * K)], fill=STEEL2, width=K)
-    n = math.hypot(ux, uy)
-    limb(g, (base[0] - uy / n * 6, base[1] + ux / n * 6), (base[0] + uy / n * 6, base[1] - ux / n * 6), 2.6, GOLD)
-    shape(g, [((sx, sy), elbow, 8.5, SLEEVE), (elbow, hand, 7, GLOVE), (hand, hand, 6.5, SKIN)])
-    return im.resize((CELL, CELL), Image.LANCZOS), uy < -0.15
-
-
 # Golpe: ombro direito na célula e, por quadro, mão e ângulo da lâmina
 # (graus a partir do alto da tela, sentido horário).
 SWING = {
     0: ((61, 62), [(42, 70, -80), (42, 64, -62), (44, 82, -120), (60, 89, 182), (80, 86, 140), (56, 88, 200)]),
     1: ((63, 62), [(46, 55, -40), (43, 53, -28), (45, 67, -85), (46, 82, -135), (50, 89, -165), (44, 80, -120)]),
+    2: ((76, 63), [(51, 56, -12), (50, 54, -4), (47, 60, -48), (45, 67, -90), (48, 76, -118), (49, 72, -98)]),
     3: ((95, 65), [(114, 74, 80), (116, 66, 62), (116, 58, 38), (114, 52, 10), (112, 51, -4), (113, 70, 55)]),
     4: ((97, 65), [(112, 80, 110), (116, 70, 90), (117, 58, 55), (116, 52, 22), (114, 50, 8), (113, 72, 45)]),
     5: ((97, 62), [(110, 82, 130), (115, 76, 110), (117, 64, 78), (118, 53, 45), (115, 50, 16), (114, 72, 65)]),
+    6: ((79, 62), [(98, 84, 130), (102, 79, 114), (107, 72, 96), (109, 65, 84), (106, 55, 48), (102, 75, 100)]),
     7: ((69, 62), [(50, 84, -130), (46, 78, -112), (66, 91, 190), (90, 86, 135), (98, 76, 105), (82, 88, 150)]),
 }
-NEAR = {0, 5, 7}  # poses com o braço direito do lado da câmera; nas demais ele passa atrás do corpo
+NEAR = {0, 5, 6, 7}  # poses com o braço direito do lado da câmera; nas demais ele passa atrás do corpo
 
 
 # Braço pintado nas poses de frente: retângulos a apagar e a cobrir com o verso do escudo.
@@ -188,6 +171,14 @@ def armless(d):
                 for x in range(x0, x1 + 1):
                     if px[x, y][3] and painted_arm(px[x, y]):
                         px[x, y] = (*STRAP, 255)
+        if d == 6:  # perfil: o braço cobria o colete, a túnica e o cinto
+            for x0, y0, x1, y1 in ((72, 57, 86, 75), (73, 71, 81, 82), (75, 82, 86, 100)):
+                for y in range(y0, y1 + 1):
+                    for x in range(x0, x1 + 1):
+                        c = px[x, y]
+                        if c[3] and not (c[0] > 150 and c[2] < 70):
+                            band = (134, 80, 56) if y < 78 else (38, 108, 122) if y < 83 else (92, 54, 38) if y < 91 else (40, 118, 134)
+                            px[x, y] = (*band, 255) if x > x0 + 1 else (*STRAP, 255)
         for x0, y0, x1, y1 in ERASE.get(d, []):
             im.paste((0, 0, 0, 0), (x0, y0, x1 + 1, y1 + 1))
         return im
@@ -233,16 +224,12 @@ def sword_arm(d, i, dx, dy):
 
 
 def attack(d, i):
-    angle = (-105, -125, -70, 0, 70, 95)[i]
     push = (-1, -2, 2, 4, 3, 1)[i]
     fx, fy = FACING[d]
-    if d in SWING:
-        dx, dy = fx * push, fy * push * 0.5
-        a = sword_arm(d, i, round(dx), round(dy))
-        front, back = (a, None) if d in NEAR else (None, a)
-        return body(d, stand(d, 5 + push), dx, dy, front, back, armless(d))
-    a, behind = arm(d, angle, (0.8, 0.8, 1, 1.15, 1.05, 0.9)[i])
-    return body(d, stand(d, 5 + push), fx * push, fy * push * 0.5, None if behind else a, a if behind else None)
+    dx, dy = fx * push, fy * push * 0.5
+    a = sword_arm(d, i, round(dx), round(dy))
+    front, back = (a, None) if d in NEAR else (None, a)
+    return body(d, stand(d, 5 + push), dx, dy, front, back, armless(d))
 
 
 def defend(d, i):

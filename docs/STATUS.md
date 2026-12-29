@@ -1,5 +1,12 @@
 # Status
 
+## Golpe do herói nas oito direções · 29/12/2026
+
+- `hero_v3.py` retira o braço direito pintado durante o golpe e desenha um só braço articulado, do ombro à espada, com posição e ângulo por quadro em `SWING`. Antes sobrava um terceiro braço e a lâmina aparecia solta.
+- O script falha se algum quadro ficar a menos de 2 px da borda da célula de 160 px.
+- `npm run check` passou (20 testes e build). E2e completo: 15 aprovados e 5 ignorados por perfil. Capturas das oito direções conferidas pelo orquestrador.
+- Limite: a bainha não muda durante o golpe, e em algumas poses ainda se vê um cabo nela.
+
 ## Botão contextual e espera no portal · 29/12/2026
 
 - `hud.action`: `interact` perto de NPC ou erva da missão; `attack` no bosque; `none` (ataque desativado) no resto da vila e nas casas. Portais não têm botão: só a espera troca de mapa, e o aviso mostra apenas o nome do destino. O domínio também recusa o golpe fora do bosque (`canAttack`), inclusive pelo teclado.
