@@ -266,3 +266,22 @@ it('fights only the foes of the current forest and arrives there in safety', () 
   expect(p.p.respawn).toHaveProperty('moss-0');
   expect(p.p.xp).toBe(5);
 });
+it('walks foes around an obstacle instead of leaving them stuck behind it', () => {
+  for (const [area, name, hero, foe] of [
+    ['forest', 'root-2', [833.4, 334.3], [833.4, 290.5]],
+    ['deep-forest', 'moss-1', [465.7, 192.8], [533.7, 192.8]]
+  ] as const) {
+    const p = newGame();
+    Object.assign(p, { area, x: hero[0], y: hero[1] });
+    const c = new Combat(p);
+    const f = c.foes.find((f) => f.site.name === name)!;
+    Object.assign(f, { x: foe[0], y: foe[1] });
+    let attacked = false;
+    for (let i = 0; i < 200; i++) {
+      c.tick(0.02, { x: 0, y: 0 }, false, false);
+      attacked ||= f.wind > 0;
+      expect(free(area, f.x, f.y)).toBe(true);
+    }
+    expect([name, attacked]).toEqual([name, true]);
+  }
+});

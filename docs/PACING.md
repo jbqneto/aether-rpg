@@ -11,3 +11,20 @@ Modelo de sensibilidade, sem telemetria humana. Supõe dez minutos por missão e
 | Experiente | 55 | 3 h 19 |
 
 Os tempos por volta e por missão são hipóteses. A estimativa não comprova quatro horas de jogo típico. A repetição de voltas depois da quinta missão é o principal risco de ritmo. Medir com jogadores antes de ajustar XP.
+
+## Medição com jogador automático · 29/12/2026
+
+Jogo real no Chromium em 873×393, com toques, uma sessão por linha, 58 a 59 quadros por segundo. O script conhece todos os caminhos e nunca hesita: os tempos são um **piso**, não o tempo de uma pessoa. As missões 2 a 5 e o treino partiram de saves com nível e tônicos estimados. "Apressado" só ataca; "cauteloso" espera o golpe do inimigo, defende com 0,3 s de reação e revida.
+
+| Trecho | Apressado: tempo, dano, tônicos | Cauteloso: tempo, dano, tônicos |
+| --- | --- | --- |
+| Missão 1 | 53 s, 40, 0 | 57 s, 10, 0 |
+| Missão 2 | 51 s, 78, 1 | 55 s, 51, 1 |
+| Missão 3 | 69 s, 118, 2 | 76 s, 27, 0 |
+| Missão 4 | 78 s, 142, 2 | 86 s, 68, 1 |
+| Missão 5 | 71 s, 176, 3 | 76 s, 95, 2 |
+| Treino nas duas matas, 120 s | 71 XP/min, 422, 5 e uma morte | 61,5 XP/min, 112, 3 |
+
+- As cinco missões somam 5 a 6 minutos no piso. Os dez minutos por missão supostos acima estão altos.
+- Depois da quinta missão o herói está no nível 4 e faltam cerca de 6.800 XP: 96 a 111 minutos de treino no ritmo medido, sem objetivo novo. Mais de 90% do caminho até o nível 10 é repetição.
+- O treino gasta tônicos e nada os repõe depois das missões. Resta descansar com Tomas ou perder a luta.

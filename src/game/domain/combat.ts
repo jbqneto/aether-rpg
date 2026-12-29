@@ -31,7 +31,9 @@ function spawn(site: (typeof spawns)[number]) {
     wind: 0,
     recover: 0,
     hurt: 0,
-    death: 0
+    death: 0,
+    /** Segundos contornando um obstáculo; o sinal é o lado. */
+    skirt: 0
   };
 }
 /** A vila e as casas são áreas seguras: a espada só sai da bainha nas matas. */
@@ -144,7 +146,12 @@ export class Combat {
         f.wind = stats.windup;
         continue;
       }
-      move(f, p.area, dir, Math.min(d, dt * (chase ? stats.speed : 26)));
+      const step = Math.min(d, dt * (chase ? stats.speed : 26));
+      const side = Math.sign(f.skirt);
+      const from = { x: f.x, y: f.y };
+      move(f, p.area, side ? { x: -dir.y * side, y: dir.x * side } : dir, step);
+      f.skirt = side * Math.max(0, Math.abs(f.skirt) - dt);
+      if (distance(from, f) < step * 0.3) f.skirt = side > 0 ? -1 : 1;
       f.moving = true;
     }
   }

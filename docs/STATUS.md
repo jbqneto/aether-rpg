@@ -1,5 +1,14 @@
 # Status
 
+## Correções da partida em 873×393 · 29/12/2026
+
+- Cinco missões e o treino jogados no Chromium com toque real, em dois estilos. Medidas e ressalvas em [PACING.md](PACING.md).
+- Com o polegar no direcional, tônico e interação não respondiam: o navegador só gera `click` para o primeiro dedo. Corrigido com teste e2e.
+- Com inimigo vivo a até 90 px, objetos de missão não tomam o lugar da espada no botão único.
+- Inimigos contornam obstáculos ao perseguir. Em 503 combinações de posição e inimigo nas duas matas, os que nunca atacavam caíram de 13 para 2.
+- `npm run check` passou (32 testes) e o e2e completo passou nos dois perfis (24 aprovados, 6 ignorados por perfil).
+- Falta: celular físico, avaliação por pessoas e uma decisão sobre o ritmo depois da quinta missão.
+
 ## Cinco missões e a Mata Funda · 29/12/2026
 
 - Cinco missões em sequência, em `src/game/content/quests.json`, com validação na carga. Cada uma libera a seguinte e paga uma vez. Saves anteriores continuam válidos, sem migração.
