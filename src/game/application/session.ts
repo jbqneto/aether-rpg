@@ -1,7 +1,18 @@
 import { actors, costs, distance, maps, names, type NPC, type Area } from '../content/world';
 import { canAttack, Combat } from '../domain/combat';
 import { holdPortal, portalSeconds } from '../domain/portal';
-import { credit, deliver, drink, type Progress } from '../domain/progress';
+import {
+  accept,
+  credit,
+  currentQuest,
+  deliver,
+  drink,
+  goalCount,
+  offeredQuest,
+  openGoal,
+  type Progress
+} from '../domain/progress';
+import { quests } from '../content/quests';
 import type { GameInput } from './input';
 
 interface Dialogue {
@@ -44,6 +55,8 @@ export class Session {
   notice = '';
   until = 0;
   private portalHold = 0;
+  private yes?: () => void;
+  private after?: () => void;
   constructor(readonly p: Progress) {
     this.fight = new Combat(p);
   }
@@ -62,48 +75,83 @@ export class Session {
         distance(p, o) <= 58 &&
         (o.type === 'npc' ||
           o.type === 'portal' ||
-          (o.type === 'herb' && p.quest.status === 'accepted' && !p.quest.picked.includes(o.name)))
+          (o.type === 'herb' && !!openGoal(p, o.name)))
     );
   }
-  private talk(id: NPC): Dialogue {
+  /** `yes` roda ao aceitar; `after`, depois da resposta, se nada novo abriu. */
+  private ask(dialogue: Dialogue, yes?: () => void, after?: () => void) {
+    this.dialogue = dialogue;
+    this.yes = yes;
+    this.after = after;
+  }
+  private answer(yes: boolean) {
+    const { yes: accepted, after } = this;
+    this.dialogue = null;
+    this.yes = this.after = undefined;
+    if (yes) accepted?.();
+    if (!this.dialogue) after?.();
+  }
+  private chat(id: NPC) {
     const p = this.p;
     const speaker = actors[id];
-    const info = (text: string) => ({ speaker, text, confirm: 'Continuar' });
-    if (id === 'iren')
-      return info(
-        p.level === 10
-          ? 'Você já pode escolher uma profissão quando o caminho se abrir no próximo capítulo. Ouviu o sino? A torre está vazia há trinta anos.'
-          : 'Olhe para o inimigo e defenda quando ele se preparar. Solte a guarda para recuperar o fôlego. Golpeie logo depois do ataque dele.'
-      );
     if (id === 'tomas')
-      return {
-        speaker,
-        text: 'Deixei uma cama perto da janela. Quer descansar e recuperar toda a vida?',
-        confirm: 'Descansar',
-        cancel: true
-      };
-    switch (p.quest.status) {
-      case 'not_started':
-        return {
+      return this.ask(
+        {
           speaker,
-          text: 'As folhas amanheceram cobertas de sal. Preciso de três ervas de orvalho do bosque. Derrote também três sentinelas-brotos de clareiras diferentes. Você vai?',
-          confirm: 'Aceitar missão',
+          text: 'Deixei uma cama perto da janela. Quer descansar e recuperar toda a vida?',
+          confirm: 'Descansar',
           cancel: true
-        };
-      case 'accepted':
-        return info(
-          'Passe pelo portão ao norte da praça. Procure as flores brilhantes nas três pontas da trilha. Cada sentinela conta uma vez.'
-        );
-      case 'ready_to_turn_in':
-        return {
-          speaker,
-          text: 'Você trouxe as três! Espere… de onde veio esse som?',
-          confirm: 'Entregar ervas',
-          cancel: true
-        };
-      case 'completed':
-        return info('Guarde o que ouviu. Quando chegar ao nível dez, procure Iren na praça.');
-    }
+        },
+        () => {
+          p.hp = 100;
+          this.message('Vida restaurada');
+        }
+      );
+    const past = quests.slice(0, quests.indexOf(currentQuest(p)) + (p.quest.status === 'completed' ? 1 : 0));
+    const memory = past.filter((q) => q.giver === id).pop()?.after;
+    const text =
+      id === 'iren' && p.level === 10
+        ? 'Você já pode escolher uma profissão quando o caminho se abrir no próximo capítulo. Ouviu o sino? A torre está vazia há trinta anos.'
+        : (memory ??
+          'Olhe para o inimigo e defenda quando ele se preparar. Solte a guarda para recuperar o fôlego. Golpeie logo depois do ataque dele.');
+    this.ask({ speaker, text, confirm: 'Continuar' });
+  }
+  private talk(id: NPC) {
+    const p = this.p;
+    const speaker = actors[id];
+    // A missão vem primeiro, mas não pode esconder o descanso nem a conversa do nível 10.
+    const after = () => {
+      if (id === 'tomas' ? p.hp < 100 : id === 'iren' && p.level === 10) this.chat(id);
+    };
+    const offer = offeredQuest(p);
+    if (offer?.giver === id)
+      return this.ask(
+        { speaker, text: offer.offer, confirm: 'Aceitar missão', cancel: true },
+        () => {
+          accept(p);
+          this.message('Missão aceita · ' + offer.start);
+        },
+        after
+      );
+    const quest = currentQuest(p);
+    if (offer || quest.giver !== id || p.quest.status === 'completed') return this.chat(id);
+    if (p.quest.status === 'accepted')
+      return this.ask({ speaker, text: quest.active, confirm: 'Continuar' }, undefined, after);
+    const { xp, coins, potions } = quest.reward;
+    this.ask(
+      { speaker, text: quest.ready, confirm: quest.handIn, cancel: true },
+      () => {
+        if (!deliver(p)) return;
+        const reward = [
+          'Recebido',
+          xp + ' XP',
+          coins + ' moedas',
+          potions && potions + (potions > 1 ? ' tônicos' : ' tônico')
+        ];
+        this.ask({ speaker, text: quest.thanks, confirm: reward.filter(Boolean).join(' · ') }, undefined, after);
+      },
+      after
+    );
   }
   private interact() {
     const o = this.near();
@@ -112,10 +160,11 @@ export class Session {
     if (o.type === 'npc') {
       this.fight.guard = false;
       this.fight.moving = false;
-      this.dialogue = this.talk(o.name as NPC);
+      this.talk(o.name as NPC);
     } else {
+      const goal = openGoal(p, o.name)!;
       credit(p, o.name);
-      this.message('Erva de orvalho  +1', 1.5);
+      this.message(goal.found!, 1.5);
     }
   }
   private travel(dest: Area) {
@@ -132,24 +181,7 @@ export class Session {
     const p = this.p;
     if (this.dialogue) {
       if (!input.answer) return;
-      const id = this.near()?.name;
-      const accepted = input.answer === 'yes' && this.dialogue.cancel;
-      this.dialogue = null;
-      if (!accepted) return;
-      if (id === 'maela') {
-        if (p.quest.status === 'not_started') {
-          p.quest.status = 'accepted';
-          this.message('Missão aceita · Saia ao sul e siga para o norte da praça.');
-        } else if (deliver(p))
-          this.dialogue = {
-            speaker: 'Maela',
-            text: 'As folhas cantam a canção que minha irmã inventou quando menina. Ela nunca voltou do bosque. Quem ensinou isso às árvores?',
-            confirm: 'Recebido · 110 XP · 25 moedas · 2 tônicos'
-          };
-      } else if (id === 'tomas') {
-        p.hp = 100;
-        this.message('Vida restaurada');
-      }
+      this.answer(input.answer === 'yes');
       return;
     }
     if (input.heal && drink(p)) this.message('Você usou um tônico.', 1.4);
@@ -167,7 +199,8 @@ export class Session {
   }
   project(warning: string): SessionProjection {
     const { p, fight } = this;
-    const q = p.quest;
+    const offer = offeredQuest(p);
+    const quest = currentQuest(p);
     const o = this.near();
     const prompt = !o
       ? ''
@@ -175,22 +208,19 @@ export class Session {
         ? names[o.name as Area]
         : o.type === 'npc'
           ? 'Falar com ' + actors[o.name as NPC]
-          : 'Colher erva';
-    const objective =
-      q.status === 'not_started'
-        ? 'Procure Maela · casa à esquerda'
-        : q.status === 'accepted'
-          ? 'Ervas ' +
-            q.picked.length +
-            '/3 · Brotos ' +
-            q.kills.length +
-            '/3' +
-            (p.area === 'town' ? ' · Bosque ↑' : '')
-          : q.status === 'ready_to_turn_in'
-            ? 'Volte a Maela'
-            : p.level === 10
-              ? 'Fale com Iren na praça'
-              : 'Treine no bosque · Nível 10';
+          : openGoal(p, o.name)!.prompt!;
+    const objective = offer
+      ? 'Procure ' + actors[offer.giver] + ' · ' + offer.where
+      : p.quest.status === 'accepted'
+        ? quest.goals
+            .map((g) => g.label + ' ' + goalCount(p, g.sites) + '/' + g.count)
+            .concat(p.area === 'town' ? quest.hint : [])
+            .join(' · ')
+        : p.quest.status === 'ready_to_turn_in'
+          ? 'Volte a ' + actors[quest.giver]
+          : p.level === 10
+            ? 'Fale com Iren na praça'
+            : 'Treine no bosque · Nível 10';
     return {
       x: Math.round(p.x),
       y: Math.round(p.y),

@@ -1,0 +1,43 @@
+[
+  {
+    "id": "first-dew",
+    "title": "Folhas de sal",
+    "giver": "maela",
+    "where": "casa à esquerda",
+    "hint": "Bosque ↑",
+    "goals": [
+      {
+        "label": "Ervas",
+        "sites": ["west", "north", "east"],
+        "count": 3,
+        "prompt": "Colher erva",
+        "found": "Erva de orvalho  +1"
+      },
+      { "label": "Brotos", "sites": ["root-0", "root-1", "root-2", "root-3"], "count": 3 }
+    ],
+    "offer": "As folhas amanheceram cobertas de sal. Preciso de três ervas de orvalho do bosque. Derrote também três sentinelas-brotos de clareiras diferentes. Você vai?",
+    "start": "Saia ao sul e siga para o norte da praça.",
+    "active": "Passe pelo portão ao norte da praça. Procure as flores brilhantes nas três pontas da trilha. Cada sentinela conta uma vez.",
+    "ready": "Você trouxe as três! Espere… de onde veio esse som?",
+    "handIn": "Entregar ervas",
+    "thanks": "As folhas cantam a canção que minha irmã inventou quando menina. Ela nunca voltou do bosque. Quem ensinou isso às árvores?",
+    "after": "Guarde o que ouviu. Tomas também anda estranhando o bosque. Passe na pousada.",
+    "reward": { "xp": 110, "coins": 25, "potions": 2 }
+  },
+  {
+    "id": "empty-pantry",
+    "title": "Despensa vazia",
+    "giver": "tomas",
+    "where": "pousada à direita",
+    "hint": "Bosque ↑",
+    "goals": [{ "label": "Cães de musgo", "sites": ["fang-a", "fang-b"], "count": 2 }],
+    "offer": "Dois cães de musgo entraram na despensa e levaram só o sal. Bicho nenhum come sal! Eles rondam os cantos ao sul do bosque, um de cada lado. Pode enfrentá-los?",
+    "start": "Procure os cães nos cantos ao sul do bosque.",
+    "active": "Um cão ronda o lado esquerdo e o outro o direito, ao sul do bosque. Eles saltam: defenda de frente e golpeie depois.",
+    "ready": "Você voltou inteiro! E o meu sal?",
+    "handIn": "Contar o que viu",
+    "thanks": "Enterrado em círculos, você diz? Meu avô fazia isso na soleira da porta. Ele dizia que era para o chão não escutar a gente.",
+    "after": "Desde ontem não deixo sal no chão. Bobagem de família, eu sei.",
+    "reward": { "xp": 160, "coins": 30, "potions": 1 }
+  }
+]

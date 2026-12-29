@@ -3,7 +3,7 @@ import type { InputPort } from '../application/input';
 import { Session, type SessionOutputPort } from '../application/session';
 import { IndexedDbSaveRepository } from '../adapters/IndexedDbSaveRepository';
 import { actors, maps, species, type Area } from '../content/world';
-import { newGame } from '../domain/progress';
+import { newGame, openGoal } from '../domain/progress';
 import { directions, facing } from '../domain/combat';
 import hero from '../../../public/assets/characters/adventurer/character.json';
 import maela from '../../../public/assets/npcs/maela/meta.json';
@@ -267,7 +267,7 @@ export class WorldScene extends Phaser.Scene {
       );
     }
     this.plants.forEach((s, id) => {
-      s.visible = p.quest.status === 'accepted' && !p.quest.picked.includes(id);
+      s.visible = !!openGoal(p, id);
       if (s.visible)
         g.lineStyle(2, 0xffdf71, 0.85).strokeCircle(s.x, s.y - 10, 15 + 2 * Math.sin(5 * t));
     });

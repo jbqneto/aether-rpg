@@ -61,8 +61,14 @@ export const maps = {
   inn: map(inn),
   'herbalist-house': map(house)
 };
-export const spawns = maps.forest.objects.filter((o) => Object.hasOwn(species, o.type));
-export const herbs = maps.forest.objects.filter((o) => o.type === 'herb');
+/** Inimigos e objetos de missão de todos os mapas; o nome é o ID usado em missões e saves. */
+export const sites = Object.entries(maps).flatMap(([area, m]) =>
+  m.objects
+    .filter((o) => o.type === 'herb' || Object.hasOwn(species, o.type))
+    .map((o) => ({ ...o, area: area as Area }))
+);
+if (new Set(sites.map((s) => s.name)).size !== sites.length) throw Error('Locais repetidos');
+export const spawns = sites.filter((s) => Object.hasOwn(species, s.type));
 export function free(area: Area, x: number, y: number) {
   const m = maps[area];
   const inset = area === 'town' || area === 'forest' ? 42 : 25;
