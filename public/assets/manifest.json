@@ -56,11 +56,11 @@
     },
     "moss-hound": {
       "meta": "enemies/moss-hound/meta.json",
-      "frameWidth": 96,
-      "frameHeight": 96,
+      "frameWidth": 160,
+      "frameHeight": 160,
       "pivot": {
-        "x": 48,
-        "y": 76
+        "x": 80,
+        "y": 138
       },
       "directions": [
         "S",
@@ -86,7 +86,8 @@
         "hurt": 2,
         "death": 4
       },
-      "attackContactFrameIndex": 3
+      "attackContactFrameIndex": 3,
+      "source": "ai-generated-original (aether-art-t1c/v2/flow), animated locally by scripts/assets/figures_v2.py"
     }
   },
   "tilesets": {

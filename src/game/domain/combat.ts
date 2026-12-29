@@ -137,7 +137,9 @@ export class Combat {
       }
       if (f.recover) continue;
       const chase = range < 156 && distance(f.site, p) < 203;
-      const target = chase ? p : { x: f.site.x + 24 * Math.sin(this.elapsed * 0.85), y: f.site.y };
+      // O cão deita no próprio posto; a sentinela ronda o dela.
+      const sway = f.kind === 'moss-hound' ? 0 : 24 * Math.sin(this.elapsed * 0.85);
+      const target = chase ? p : { x: f.site.x + sway, y: f.site.y };
       const d = distance(f, target);
       if (d < 0.01) continue;
       const dir = { x: (target.x - f.x) / d, y: (target.y - f.y) / d };

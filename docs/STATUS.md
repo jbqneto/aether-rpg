@@ -1,5 +1,12 @@
 # Status
 
+## Cão-de-musgo na arte v2 · 29/12/2026
+
+- Repouso deitado, preparo e bote da folha do Flow, em células de 160 px, com passo, dano e queda gerados das mesmas poses. O contato continua no quadro 3; alcance, dano e tempos iguais.
+- O cão agora fica deitado no próprio posto e levanta quando o herói entra no raio de perseguição, que não mudou. Antes ele rondava 24 px para cada lado. Depois do bote, recupera-se de pé.
+- Limite da arte: uma só vista, com espelho para o lado oeste, como a sentinela. Com isso, moradores e inimigos deixam de usar pixel art.
+- `npm run check` passou (39 testes) e o e2e passou nos dois perfis. O percurso da missão 1 no celular falhou uma vez, com capturas rodando junto (o herói passou do ponto na vila e parou na quina da pousada), e passou nas duas repetições sem essa carga.
+
 ## Sentinela-broto na arte v2 · 29/12/2026
 
 - Repouso, preparo e golpe da folha do Flow viram repouso, passo, ataque, dano e queda, em células de 160 px. O contato continua no quadro 3 e o momento do dano não mudou.

@@ -286,18 +286,24 @@ it('walks foes around an obstacle instead of leaving them stuck behind it', () =
   }
 });
 
-it('keeps foes pacing their post without stopping at every other frame', () => {
+it('keeps sentinels pacing without stutter and hounds lying still until the hero is near', () => {
   const p = newGame();
   Object.assign(p, { area: 'forest', x: 576, y: 700 });
   const c = new Combat(p);
-  const foe = c.foes.find((f) => f.site.name === 'root-1')!;
+  const pick = (name: string) => c.foes.find((f) => f.site.name === name)!;
+  const sprout = pick('root-1'),
+    hound = pick('fang-a');
   c.tick(1 / 60, stop, false, false);
   let switches = 0;
   for (let i = 0; i < 300; i++) {
-    const before = foe.moving;
+    const before = sprout.moving;
     c.tick(1 / 60, stop, false, false);
-    if (foe.moving !== before) switches++;
+    if (sprout.moving !== before) switches++;
+    expect([hound.moving, hound.x, hound.y]).toEqual([false, hound.site.x, hound.site.y]);
   }
   // Só para um instante em cada ponta da ronda, no máximo duas em cinco segundos.
   expect(switches).toBeLessThanOrEqual(4);
+  Object.assign(p, { x: hound.x + 120, y: hound.y });
+  c.tick(1 / 60, stop, false, false);
+  expect(hound.moving).toBe(true);
 });

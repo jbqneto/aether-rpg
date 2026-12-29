@@ -1,12 +1,11 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "moss-hound",
-  "name": "Cão-de-musgo",
-  "frameWidth": 96,
-  "frameHeight": 96,
+  "frameWidth": 160,
+  "frameHeight": 160,
   "pivot": {
-    "x": 48,
-    "y": 76
+    "x": 80,
+    "y": 138
   },
   "directions": [
     "S",
@@ -18,14 +17,6 @@
     "E",
     "SE"
   ],
-  "directionOrder": "rows",
-  "palette": {
-    "stone": "#68776F",
-    "moss": "#5D7654",
-    "shadow": "#374C45",
-    "coolLight": "#A0B2A0",
-    "eyes": "#9CD2C5"
-  },
   "actions": {
     "idle": {
       "file": "idle.png",
@@ -44,28 +35,20 @@
       "frameCount": 6,
       "fps": 12,
       "loop": false,
-      "contactFrameIndex": 3,
-      "damageWindow": {
-        "startFrame": 3,
-        "endFrame": 4
-      }
+      "contactFrameIndex": 3
     },
     "hurt": {
       "file": "hurt.png",
       "frameCount": 2,
-      "fps": 8,
+      "fps": 12,
       "loop": false
     },
     "death": {
       "file": "death.png",
       "frameCount": 4,
-      "fps": 6,
+      "fps": 8,
       "loop": false
     }
   },
-  "generation": {
-    "method": "deterministic-local-script",
-    "script": "scripts/assets/generate_enemies.py",
-    "externalServicesUsed": false
-  }
+  "scale": 0.5
 }

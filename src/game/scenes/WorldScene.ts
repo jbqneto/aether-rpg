@@ -76,10 +76,6 @@ export class WorldScene extends Phaser.Scene {
     for (const [key, item] of Object.entries(props)) this.load.image(key, base + item.file);
   }
   create() {
-    // Folhas sem escala ainda são pixel art; a arte v2 usa filtragem suave.
-    for (const sheet of people.filter((s) => !('scale' in s)))
-      for (const key of Object.keys(sheet.actions))
-        this.textures.get(sheet.id + key).setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.saves.load().then(
       (p) => this.startSession(p),
       () => {
@@ -108,11 +104,11 @@ export class WorldScene extends Phaser.Scene {
   }
   private figure(x: number, y: number, id: string) {
     const sheet = people.find((s) => s.id === id)!;
-    const { frameWidth, frameHeight, pivot } = sheet;
+    const { frameWidth, frameHeight, pivot, scale } = sheet;
     return this.add
       .image(x, y, id + 'idle')
       .setOrigin(pivot.x / frameWidth, pivot.y / frameHeight)
-      .setScale((sheet as { scale?: number }).scale ?? 1)
+      .setScale(scale)
       .setDepth(y);
   }
   private prop(type: string, x: number, y: number) {

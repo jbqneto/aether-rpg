@@ -1,4 +1,4 @@
-"""Corta Maela e a sentinela-broto das folhas do Flow em células de 160 px. Uso: figures_v2.py <pasta v2/flow>"""
+"""Corta Maela, a sentinela-broto e o cão-de-musgo das folhas do Flow em células de 160 px. Uso: figures_v2.py <pasta v2/flow>"""
 import json
 import sys
 from pathlib import Path
@@ -109,7 +109,20 @@ def sprout(flow):
     enemy('sprout-sentinel', poses, ground, 104 / 1050, 14, 6, 'rest', 'ready')
 
 
+def hound(flow):
+    im = Image.open(flow / 'cao-musgo-3-poses-flow-2k.png').convert('RGBA')
+    # O recorte do fundo furou a boca do cão no preparo.
+    hole = Image.new('RGBA', im.size)
+    ImageDraw.Draw(hole).ellipse((1370, 975, 1412, 1020), fill='#5b2020')
+    im = Image.alpha_composite(hole, im)
+    # Colunas inteiras, porque as folhas soltas do bote não tocam o corpo.
+    poses = {pose: (im.crop((left, 0, right, im.height)), (right - left) / 2)
+             for pose, (left, right) in dict(rest=(60, 790), ready=(820, 1480), strike=(1515, 2240)).items()}
+    enemy('moss-hound', poses, 1148, 116 / 645, 40, 3.5, 'ready', 'rest')
+
+
 if __name__ == '__main__':
     source = Path(sys.argv[1])
     maela(source)
     sprout(source)
+    hound(source)
