@@ -6,8 +6,9 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 CELL, PX, PY, SCALE = 160, 80, 138, 0.5
 DIRECTIONS = ['S', 'SW', 'W', 'NW', 'N', 'NE', 'E', 'SE']
-# A arte dos inimigos tem uma vista só, voltada para a direita; SW, W e NW usam o espelho.
+# A arte dos inimigos olha para a direita; SW, W e NW usam o espelho.
 MIRRORED = (1, 2, 3)
+BACK = (3, 4, 5)
 BREATH = [1, 1.008, 1.016, 1.008]
 
 
@@ -29,7 +30,7 @@ def feet(im, ground):
 def frame(im, x, ground, size, stretch=1.0, angle=0.0, hinge=0, alpha=1.0):
     """Põe o ponto (x, ground) da folha no pivô. O giro usa um pé, a `hinge` px do pivô, como eixo."""
     half, up, down = round(CELL / 2 / size), round(PY / size), round((CELL - PY) / size)
-    x = round(x)
+    x, ground = round(x), round(ground)
     cell = im.crop((x - half, ground - up, x + half, ground + down)).resize((CELL, CELL), Image.LANCZOS)
     if stretch != 1:
         cell = cell.transform(cell.size, Image.AFFINE, (1, 0, 0, 0, 1 / stretch, PY - PY / stretch), Image.BICUBIC)
@@ -72,20 +73,26 @@ def maela(flow):
     describe('npcs', 'maela', dict(idle=dict(file='idle.png', frameCount=4, fps=4, loop=True)))
 
 
-def enemy(name, poses, ground, size, step, tilt, walk, fall):
-    """Repouso, preparo e golpe viram cinco ações; o passo balança a figura sobre um pé de cada vez."""
-    def draw(pose, *args, **kw):
-        return frame(*poses[pose], ground, size, *args, **kw)
-    actions = dict(
-        idle=[draw('rest', s) for s in BREATH],
-        walk=[draw(walk, 1, side * tilt * lift, side * -step) for side in (1, -1) for lift in (0, 1, 0.6)],
-        attack=[draw('ready'), draw('ready', 0.95), draw('ready', 0.9), draw('strike'), draw('strike'), draw('ready')],
-        hurt=[draw('ready', 0.96, 8, -step), draw('ready', 1, 4, -step)],
-        death=[draw(fall, s, alpha=a) for s, a in ((1, 1), (0.82, 0.8), (0.62, 0.5), (0.42, 0.25))])
+def enemy(name, side, front, back, step, tilt):
+    """Repouso, preparo e golpe viram cinco ações; o passo balança a figura sobre um pé de cada vez.
+
+    `front` (S) e `back` (NW, N, NE) trocam só as poses que têm vista própria; as outras vêm de `side`.
+    """
+    def animate(poses):
+        def draw(pose, *args, **kw):
+            return frame(*poses[pose], *args, **kw)
+        return dict(
+            idle=[draw('rest', s) for s in BREATH],
+            walk=[draw('walk', 1, foot * tilt * lift, foot * -step) for foot in (1, -1) for lift in (0, 1, 0.6)],
+            attack=[draw('ready'), draw('ready', 0.95), draw('ready', 0.9), draw('strike'), draw('strike'), draw('ready')],
+            hurt=[draw('hurt', 0.96, 8, -step), draw('hurt', 1, 4, -step)],
+            death=[draw('fall', s, alpha=a) for s, a in ((1, 1), (0.82, 0.8), (0.62, 0.5), (0.42, 0.25))])
+    views = [animate(side | (front if d == 0 else back if d in BACK else {})) for d in range(8)]
+    actions = views[0]
     fps = dict(idle=6, walk=11, attack=12, hurt=12, death=8)
-    for action, cells in actions.items():
-        flipped = [ImageOps.mirror(c) for c in cells]
-        save('enemies', name, action, [flipped if d in MIRRORED else cells for d in range(8)])
+    for action in actions:
+        save('enemies', name, action,
+             [[ImageOps.mirror(c) if d in MIRRORED else c for c in view[action]] for d, view in enumerate(views)])
     meta = describe('enemies', name, {
         a: dict(file=f'{a}.png', frameCount=len(c), fps=fps[a], loop=a in ('idle', 'walk'),
                 **(dict(contactFrameIndex=3) if a == 'attack' else {})) for a, c in actions.items()})
@@ -102,11 +109,19 @@ def enemy(name, poses, ground, size, step, tilt, walk, fall):
 def sprout(flow):
     im = Image.open(flow / 'sentinela-broto-3-poses-flow-2k.png').convert('RGBA')
     ground = 1392
-    poses = {}
+    side = {}
     for pose, seed in dict(rest=(430, 1100), ready=(1110, 1100), strike=(1800, 1100)).items():
         figure = cut(im, seed)
-        poses[pose] = (figure, feet(figure, ground))
-    enemy('sprout-sentinel', poses, ground, 104 / 1050, 14, 6, 'rest', 'ready')
+        side[pose] = (figure, feet(figure, ground), ground, 104 / 1050)
+    side |= dict(walk=side['rest'], hurt=side['ready'], fall=side['ready'])
+    im = Image.open(flow / 'sentinela-frente-flow-2k.png').convert('RGBA')
+    front = (im, feet(im, 1606), 1606, 104 / 1494)
+    im = Image.open(flow / 'sentinela-costas-flow-2k.png').convert('RGBA')
+    back = (im, feet(im, 1575), 1575, 104 / 1432)
+    # De costas só há o repouso: o golpe é a figura esticada e lançada para a frente, 8 px acima do pivô.
+    lunge = (im, back[1], 1575 + 8 * 1432 / 104, 104 / 1432, 1.08)
+    enemy('sprout-sentinel', side, dict(rest=front, walk=front),
+          dict(rest=back, walk=back, ready=back, hurt=back, fall=back, strike=lunge), 14, 6)
 
 
 def hound(flow):
@@ -116,9 +131,10 @@ def hound(flow):
     ImageDraw.Draw(hole).ellipse((1370, 975, 1412, 1020), fill='#5b2020')
     im = Image.alpha_composite(hole, im)
     # Colunas inteiras, porque as folhas soltas do bote não tocam o corpo.
-    poses = {pose: (im.crop((left, 0, right, im.height)), (right - left) / 2)
+    poses = {pose: (im.crop((left, 0, right, im.height)), (right - left) / 2, 1148, 116 / 645)
              for pose, (left, right) in dict(rest=(60, 790), ready=(820, 1480), strike=(1515, 2240)).items()}
-    enemy('moss-hound', poses, 1148, 116 / 645, 40, 3.5, 'ready', 'rest')
+    poses |= dict(walk=poses['ready'], hurt=poses['ready'], fall=poses['rest'])
+    enemy('moss-hound', poses, {}, {}, 40, 3.5)
 
 
 if __name__ == '__main__':

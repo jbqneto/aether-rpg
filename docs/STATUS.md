@@ -1,5 +1,11 @@
 # Status
 
+## Frente e costas da sentinela-broto · 29/12/2026
+
+- Ao andar ou atacar para o norte, noroeste e nordeste, a sentinela aparece de costas; para o sul, usa a vista de frente no repouso e no passo. Conferido no jogo com o herói nos três lados do norte.
+- Limite da arte: de costas só existe o repouso. O preparo é a figura encolhida e o golpe é a figura esticada para a frente, sem o soco. Alcance, dano e tempos iguais.
+- `npm run check` passou (39 testes) e o e2e completo passou nos dois perfis.
+
 ## Cão-de-musgo na arte v2 · 29/12/2026
 
 - Repouso deitado, preparo e bote da folha do Flow, em células de 160 px, com passo, dano e queda gerados das mesmas poses. O contato continua no quadro 3; alcance, dano e tempos iguais.
