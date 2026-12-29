@@ -110,13 +110,13 @@ def stand(d, spread=0):
     return legs(d, {1: (-spread, 0), -1: (spread, 0)})
 
 
-def body(d, legs_im, dx=0, dy=0, front=None, back=None):
+def body(d, legs_im, dx=0, dy=0, front=None, back=None, trunk=None):
     im = Image.new('RGBA', (CELL, CELL))
     if back:
         im.alpha_composite(back)
     im.alpha_composite(legs_im)
     t = Image.new('RGBA', (CELL, CELL))
-    t.paste(torsos[d], (round(dx), round(dy)))
+    t.paste(trunk or torsos[d], (round(dx), round(dy)))
     im.alpha_composite(t)
     if front:
         im.alpha_composite(front)
@@ -155,10 +155,70 @@ def arm(d, angle, reach=1.0):
     return im.resize((CELL, CELL), Image.LANCZOS), uy < -0.15
 
 
+# Golpe: ombro direito na célula e, por quadro, mão e ângulo da lâmina
+# (graus a partir do alto da tela, sentido horário).
+SWING = {
+    3: ((95, 65), [(114, 74, 80), (116, 66, 62), (116, 58, 38), (114, 52, 10), (112, 51, -4), (113, 70, 55)]),
+    4: ((97, 65), [(112, 80, 110), (116, 70, 90), (117, 58, 55), (116, 52, 22), (114, 50, 8), (113, 72, 45)]),
+    5: ((97, 62), [(110, 82, 130), (115, 76, 110), (117, 64, 78), (118, 53, 45), (115, 50, 16), (114, 72, 65)]),
+}
+NEAR = {5}  # poses com o braço direito do lado da câmera; nas demais ele passa atrás do corpo
+
+
+def armless(d):
+    """Tronco sem o braço direito pintado, que o golpe redesenha."""
+    im = torsos[d].copy()
+    px = im.load()
+    cx, rx = {3: (86, 18), 4: (79.5, 21.5), 5: (72, 18)}[d]
+    for y in range(56, CELL):
+        for x in range(90, CELL):
+            if ((x - cx) / rx) ** 2 + ((y - 73.5) / 22) ** 2 <= 1:
+                continue  # escudo
+            if d == 3:
+                gone = x >= 94 and y >= 86
+            elif d == 4:
+                gone = x >= 95 and y >= 61 + (x - 96) * 0.25 and (y < 83 or x >= 97)
+            else:
+                gone = x >= (95 if y < 84 else 98)
+                if x == 94 and y < 84 and px[x, y][3]:
+                    px[x, y] = (*LINE, 255)
+            if gone:
+                px[x, y] = (0, 0, 0, 0)
+    return im
+
+
+def sword_arm(d, i, dx, dy):
+    im, g = layer()
+    shoulder, keys = SWING[d]
+    hx, hy, angle = keys[i]
+    sx, sy, hx, hy = shoulder[0] + dx, shoulder[1] + dy, hx + dx, hy + dy
+    a = math.radians(angle)
+    ux, uy = math.sin(a), -math.cos(a)
+    reach = math.hypot(hx - sx, hy - sy) or 1
+    bend = math.sqrt(max(0, 15 ** 2 - (reach / 2) ** 2)) * 0.8
+    nx, ny = -(hy - sy) / reach, (hx - sx) / reach  # cotovelo para fora e para baixo
+    ex, ey = (sx + hx) / 2 + nx * bend, (sy + hy) / 2 + ny * bend
+    base, tip = (hx + ux * 5, hy + uy * 5), (hx + ux * 33, hy + uy * 33)
+    limb(g, (hx - ux * 5, hy - uy * 5), base, 3, CUFF)
+    limb(g, base, tip, 4.6, STEEL)
+    g.line([(base[0] * K, base[1] * K), (tip[0] * K, tip[1] * K)], fill=STEEL2, width=K)
+    limb(g, (base[0] - uy * 6, base[1] + ux * 6), (base[0] + uy * 6, base[1] - ux * 6), 2.6, GOLD)
+    cuff = (sx + (ex - sx) * 0.55, sy + (ey - sy) * 0.55)
+    wrist = (ex + (hx - ex) * 0.75, ey + (hy - ey) * 0.75)
+    shape(g, [((ex, ey), (hx, hy), 7.5, SKIN), (cuff, (ex, ey), 7.5, SKIN), ((ex, ey), wrist, 8, GLOVE),
+              ((sx, sy), cuff, 10, (52, 142, 154))])
+    return im.resize((CELL, CELL), Image.LANCZOS)
+
+
 def attack(d, i):
     angle = (-105, -125, -70, 0, 70, 95)[i]
     push = (-1, -2, 2, 4, 3, 1)[i]
     fx, fy = FACING[d]
+    if d in SWING:
+        dx, dy = fx * push, fy * push * 0.5
+        a = sword_arm(d, i, round(dx), round(dy))
+        front, back = (a, None) if d in NEAR else (None, a)
+        return body(d, stand(d, 5 + push), dx, dy, front, back, armless(d))
     a, behind = arm(d, angle, (0.8, 0.8, 1, 1.15, 1.05, 0.9)[i])
     return body(d, stand(d, 5 + push), fx * push, fy * push * 0.5, None if behind else a, a if behind else None)
 
@@ -197,4 +257,6 @@ if __name__ == '__main__':
         for d in range(8):
             for i in range(count):
                 im.paste(fn(d, i), (i * CELL, d * CELL))
+                x0, y0, x1, y1 = im.crop((i * CELL, d * CELL, (i + 1) * CELL, (d + 1) * CELL)).getbbox()
+                assert min(x0, y0, CELL - x1, CELL - y1) >= 2, f'{name} {d}/{i} encosta na borda'
         im.save(OUT / (name + '.png'), optimize=True)
