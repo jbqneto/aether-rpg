@@ -158,17 +158,39 @@ def arm(d, angle, reach=1.0):
 # Golpe: ombro direito na célula e, por quadro, mão e ângulo da lâmina
 # (graus a partir do alto da tela, sentido horário).
 SWING = {
+    0: ((61, 62), [(42, 70, -80), (42, 64, -62), (44, 82, -120), (60, 89, 182), (80, 86, 140), (56, 88, 200)]),
+    1: ((63, 62), [(46, 55, -40), (43, 53, -28), (45, 67, -85), (46, 82, -135), (50, 89, -165), (44, 80, -120)]),
     3: ((95, 65), [(114, 74, 80), (116, 66, 62), (116, 58, 38), (114, 52, 10), (112, 51, -4), (113, 70, 55)]),
     4: ((97, 65), [(112, 80, 110), (116, 70, 90), (117, 58, 55), (116, 52, 22), (114, 50, 8), (113, 72, 45)]),
     5: ((97, 62), [(110, 82, 130), (115, 76, 110), (117, 64, 78), (118, 53, 45), (115, 50, 16), (114, 72, 65)]),
+    7: ((69, 62), [(50, 84, -130), (46, 78, -112), (66, 91, 190), (90, 86, 135), (98, 76, 105), (82, 88, 150)]),
 }
-NEAR = {5}  # poses com o braço direito do lado da câmera; nas demais ele passa atrás do corpo
+NEAR = {0, 5, 7}  # poses com o braço direito do lado da câmera; nas demais ele passa atrás do corpo
+
+
+# Braço pintado nas poses de frente: retângulos a apagar e a cobrir com o verso do escudo.
+ERASE = {0: [(45, 79, 59, 105)], 1: [(45, 55, 62, 79), (45, 79, 59, 105)], 7: [(55, 86, 69, 105)]}
+COVER = {0: [(56, 57, 64, 74), (55, 70, 62, 80)], 7: [(62, 57, 75, 75), (60, 71, 69, 85)]}
+STRAP = (66, 46, 38)
+
+
+def painted_arm(c):
+    return c[2] > c[0] + 12 or (c[0] > 185 and c[2] > 90) or max(c[:3]) < 70
 
 
 def armless(d):
     """Tronco sem o braço direito pintado, que o golpe redesenha."""
     im = torsos[d].copy()
     px = im.load()
+    if d not in (3, 4, 5):
+        for x0, y0, x1, y1 in COVER.get(d, []):
+            for y in range(y0, y1 + 1):
+                for x in range(x0, x1 + 1):
+                    if px[x, y][3] and painted_arm(px[x, y]):
+                        px[x, y] = (*STRAP, 255)
+        for x0, y0, x1, y1 in ERASE.get(d, []):
+            im.paste((0, 0, 0, 0), (x0, y0, x1 + 1, y1 + 1))
+        return im
     cx, rx = {3: (86, 18), 4: (79.5, 21.5), 5: (72, 18)}[d]
     for y in range(56, CELL):
         for x in range(90, CELL):
