@@ -129,8 +129,8 @@ export class WorldScene extends Phaser.Scene {
         g.drawImage(image('flowers'), (i * 32) % m.width, Math.floor((i * 32) / m.width) * 32);
     if (inside) {
       g.drawImage(image('wall'), 0, 0);
-      g.drawImage(image('rug'), 168, 175);
-      g.drawImage(image('rug'), 168, 288);
+      if (p.area === 'inn')
+        for (const y of [175, 288]) g.drawImage(image('rug'), 168, y);
     } else if (p.area === 'town') {
       for (let x = 0; x < m.width; x += 64) {
         if (x < 448 || x >= 576) this.prop('fence', x + 32, 94);
@@ -138,7 +138,7 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     this.tall = [];
-    g.fillStyle = '#17352f47';
+    g.fillStyle = inside ? '#2a180f47' : '#17352f47';
     for (const o of m.props) {
       const type = o.type === 'tree' && p.area === 'forest' ? 'tree-forest' : o.type;
       const { shadow } = props[type]!;
@@ -152,6 +152,8 @@ export class WorldScene extends Phaser.Scene {
     }
     ground.refresh();
     this.add.image(0, 0, 'ground').setOrigin(0);
+    if (p.area === 'herbalist-house')
+      for (const y of [232, 316]) this.prop('rug-maela', 224, y).setDepth(0);
     for (const o of m.objects) {
       if (o.type === 'npc') this.npc = this.figure(o.x, o.y, o.name);
       if (o.type === 'herb')

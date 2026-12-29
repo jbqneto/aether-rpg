@@ -1,5 +1,13 @@
 # Status
 
+## Rochas, tronco, samambaias e móveis v2 · 29/12/2026
+
+- Bosque com rochas pequenas e médias, tronco caído e 16 samambaias (sem colisão). Casa de Maela com duas estantes e tapetes. Pousada com balcão e dois barris.
+- Só o desenho dos props mudou. Os retângulos de colisão, objetos e tiles dos quatro mapas foram comparados com o commit anterior e são iguais.
+- `scripts/assets/props_v2.py` importa a arte e remove restos de magenta das bordas. O pivô do tronco foi recentrado, porque o do manifesto original estava 24 px fora do desenho.
+- `npm run check` (20 testes e build) e e2e completo passaram: 15 aprovados e 5 ignorados por perfil. Sem teste em celular físico.
+- Mesas, cama, parede, piso, plantas dos interiores e o tapete da pousada continuam em pixel art, à espera de arte.
+
 ## Golpe do herói nas oito direções · 29/12/2026
 
 - `hero_v3.py` retira o braço direito pintado durante o golpe e desenha um só braço articulado, do ombro à espada, com posição e ângulo por quadro em `SWING`. Antes sobrava um terceiro braço e a lâmina aparecia solta.

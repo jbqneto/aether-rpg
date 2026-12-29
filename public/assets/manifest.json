@@ -13,7 +13,8 @@
       "scripts/assets/maps.py",
       "scripts/assets/people.py",
       "scripts/assets/decor.py",
-      "scripts/assets/hero_v3.py"
+      "scripts/assets/hero_v3.py",
+      "scripts/assets/props_v2.py"
     ]
   },
   "enemies": {
@@ -308,6 +309,119 @@
       "scale": 0.32,
       "category": "town",
       "shadow": 46
+    },
+    "rock-small": {
+      "file": "props/rock-small.png",
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/props_v2.py",
+      "width": 96,
+      "height": 80,
+      "pivot": {
+        "x": 48,
+        "y": 66
+      },
+      "scale": 0.7,
+      "category": "terrain",
+      "shadow": 50
+    },
+    "rock-medium": {
+      "file": "props/rock-medium.png",
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/props_v2.py",
+      "width": 128,
+      "height": 96,
+      "pivot": {
+        "x": 61,
+        "y": 80
+      },
+      "scale": 0.52,
+      "category": "terrain",
+      "shadow": 58
+    },
+    "fallen-log": {
+      "file": "props/fallen-log.png",
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/props_v2.py",
+      "width": 192,
+      "height": 96,
+      "pivot": {
+        "x": 72,
+        "y": 76
+      },
+      "scale": 0.5,
+      "category": "terrain",
+      "shadow": 66
+    },
+    "fern-1": {
+      "file": "props/fern-1.png",
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/props_v2.py",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 52,
+        "y": 80
+      },
+      "scale": 0.42,
+      "category": "foliage"
+    },
+    "fern-2": {
+      "file": "props/fern-2.png",
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/props_v2.py",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 50,
+        "y": 80
+      },
+      "scale": 0.42,
+      "category": "foliage"
+    },
+    "shelf": {
+      "file": "props/shelf.png",
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/props_v2.py",
+      "width": 128,
+      "height": 160,
+      "pivot": {
+        "x": 64,
+        "y": 148
+      },
+      "scale": 0.58,
+      "category": "interior"
+    },
+    "rug-maela": {
+      "file": "props/rug-maela.png",
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/props_v2.py",
+      "width": 192,
+      "height": 112,
+      "pivot": {
+        "x": 96,
+        "y": 98
+      },
+      "scale": 0.8,
+      "category": "interior"
+    },
+    "counter": {
+      "file": "props/counter.png",
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/props_v2.py",
+      "width": 224,
+      "height": 128,
+      "pivot": {
+        "x": 112,
+        "y": 114
+      },
+      "scale": 0.5,
+      "category": "interior",
+      "shadow": 88
+    },
+    "barrel": {
+      "file": "props/barrel.png",
+      "source": "ai-generated-original, aether-art-t1c/v2, scripts/assets/props_v2.py",
+      "width": 96,
+      "height": 112,
+      "pivot": {
+        "x": 48,
+        "y": 99
+      },
+      "scale": 0.5,
+      "category": "interior",
+      "shadow": 38
     }
   },
   "humans": [
