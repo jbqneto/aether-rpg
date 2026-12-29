@@ -199,6 +199,17 @@ it('offers interaction near objects, attack in the forest and nothing elsewhere 
   s.p.quest.status = 'accepted';
   expect(s.project('').hud!.action).toBe('interact');
 });
+it('keeps the sword at hand while a foe is close to a mission object', () => {
+  const s = at('forest', 576, 160);
+  s.p.quest.status = 'accepted';
+  const foe = s.fight.foes.find((f) => f.site.area === 'forest')!;
+  Object.assign(foe, { x: 576, y: 200 });
+  expect(s.project('').hud).toMatchObject({ action: 'attack', prompt: '' });
+  run(s, 0.02, { action: true });
+  expect(s.p.quest.picked).toEqual([]);
+  foe.hp = 0;
+  expect(s.project('').hud!.action).toBe('interact');
+});
 it('ignores the interact command on portals and offers no hand there', () => {
   const town = at('town', 800, 380);
   expect(town.project('').hud).toMatchObject({ action: 'none', prompt: 'Pousada' });

@@ -159,6 +159,8 @@ it('lets the player reach at least five missions and touch every marker and root
         const site = sites.find((s) => s.name === id)!;
         Object.assign(p, { area: site.area, x: site.x, y: site.y + 20 });
         const s = new Session(p);
+        // Alguns locais são guardados: a mão só aparece depois de vencer quem está perto.
+        for (const f of s.fight.foes) f.hp = 0;
         expect(s.project('').hud).toMatchObject({ action: 'interact', prompt: goal.prompt, quest: q.title });
         s.tick(0.02, { ...idle, action: true });
         expect([p.quest.picked, s.notice]).toEqual([[id], goal.found]);

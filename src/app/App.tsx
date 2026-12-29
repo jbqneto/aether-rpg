@@ -6,6 +6,7 @@ import { createGame } from '../game/game';
 import { names } from '../game/content/world';
 import { MobileControls } from '../ui/MobileControls';
 import { art } from '../ui/art';
+import { secondTap } from '../ui/tap';
 import { useDevice } from './useDevice';
 import { useSessionStore } from './sessionStore';
 
@@ -142,6 +143,7 @@ export function App() {
                   <button
                     className="tonic"
                     disabled={!!dialog || !hud.potions || hud.hp >= 100 || !hud.hp}
+                    onPointerUp={secondTap(() => input.drink())}
                     onClick={(e) => {
                       input.drink();
                       e.currentTarget.blur();

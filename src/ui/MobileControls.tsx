@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect } from 'react';
 import type { PointerEvent } from 'react';
 import { art } from './art';
+import { secondTap } from './tap';
 import type { Action } from '../game/application/session';
 import type { MobileInputStrategy } from '../game/adapters/MobileInputStrategy';
 
@@ -103,6 +104,9 @@ export function MobileControls({ strategy, action }: { strategy: MobileInputStra
             pressed.current = action;
             if (action === 'attack') strategy.attack();
           }}
+          onPointerUp={secondTap(() => {
+            if (pressed.current === 'interact') strategy.action();
+          })}
           onClick={(e) => {
             // O botão pode trocar de função com o dedo apoiado: vale a função do início do toque.
             const kind = e.detail ? pressed.current : action;

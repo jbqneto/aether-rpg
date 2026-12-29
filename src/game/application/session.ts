@@ -72,12 +72,14 @@ export class Session {
   }
   private near() {
     const p = this.p;
+    // Com inimigo perto, o botão único precisa continuar sendo a espada.
+    const danger = this.fight.foes.some((f) => f.site.area === p.area && f.hp > 0 && distance(p, f) <= 90);
     return maps[p.area].objects.find(
       (o) =>
         distance(p, o) <= 58 &&
         (o.type === 'npc' ||
           o.type === 'portal' ||
-          (isFind(o.type) && !!openGoal(p, o.name)))
+          (isFind(o.type) && !danger && !!openGoal(p, o.name)))
     );
   }
   /** `yes` roda ao aceitar; `after`, depois da resposta, se nada novo abriu. */

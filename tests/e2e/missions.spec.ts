@@ -9,9 +9,9 @@ const first = {
 const stones = { id: 'warm-stones', status: 'accepted', picked: [] as string[], kills: [] };
 
 /** Começa no ponto que interessa: grava um save válido antes de abrir o jogo. */
-async function start(page: Page, area: string, x: number, y: number, quest: object, coins: number) {
+async function start(page: Page, area: string, x: number, y: number, quest: object, coins: number, hp = 100) {
   await page.goto('/assets/manifest.json');
-  const data = { area, x, y, hp: 100, level: 1, xp: 0, coins, quest, respawn: {},
+  const data = { area, x, y, hp, level: 1, xp: 0, coins, quest, respawn: {},
     item: { id: 'bag-1', templateId: 'dew', count: 2 } };
   await page.evaluate(
     (save) =>
@@ -62,4 +62,27 @@ test('examines a marker in the deep forest', async ({ page }, info) => {
   await expect(page.getByRole('status')).toContainText('Examinar marco');
   await interact(page, info.project.name);
   await expect(page.locator('.tracker')).toContainText('Marcos 1/3');
+});
+test('takes the tonic and interacts with the thumb still on the stick', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'mobile');
+  await start(page, 'deep-forest', 1030, 640, stones, 55, 50);
+  const cdp = await context.newCDPSession(page);
+  const spot = async (id: number, selector: string) => {
+    const box = (await page.locator(selector).boundingBox())!;
+    return { id, x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const send = (type: 'touchStart' | 'touchEnd', ...touchPoints: object[]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: touchPoints as { x: number; y: number }[] });
+  const thumb = await spot(1, '.joystick');
+  await send('touchStart', thumb);
+  for (const [selector, result] of [
+    ['.tonic', '95/100'],
+    ['.action-button.primary', 'Marcos 1/3']
+  ] as const) {
+    const finger = await spot(2, selector);
+    await send('touchStart', thumb, finger);
+    await send('touchEnd', finger);
+    await expect(page.locator('header')).toContainText(result);
+  }
+  await send('touchEnd');
 });
