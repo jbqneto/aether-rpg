@@ -67,8 +67,21 @@ for (const [width, height] of [[873, 393], [1280, 720]] as const) {
     });
     const session = await context.newCDPSession(page);
     const joy = (await page.getByTestId('joystick').boundingBox())!;
-    const attack = (await page.getByRole('button', { name: 'Atacar' }).boundingBox())!;
+    const sword = page.getByRole('button', { name: 'Atacar' });
     const xy = page.getByTestId('coordinates');
+    // The town is a safe area: walk to the forest gate and wait there for the automatic switch.
+    await expect(sword).toBeDisabled();
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ id: 1, x: joy.x + joy.width / 2, y: joy.y + 12 }]
+    });
+    await page.waitForFunction(
+      () => Number(document.querySelector('[data-testid=coordinates]')!.textContent!.split(',')[1]) < 125
+    );
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(page.locator('.tracker strong')).toHaveText('Bosque do Orvalho');
+    await expect(sword).toBeEnabled();
+    const attack = (await sword.boundingBox())!;
     const before = await xy.textContent();
     await session.send('Input.dispatchTouchEvent', {
       type: 'touchStart',

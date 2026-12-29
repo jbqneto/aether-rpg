@@ -1,11 +1,10 @@
 import { useRef, useState, useEffect } from 'react';
 import type { PointerEvent } from 'react';
 import { art } from './art';
+import type { Action } from '../game/application/session';
 import type { MobileInputStrategy } from '../game/adapters/MobileInputStrategy';
 
 const RADIUS = 40;
-
-export type Action = 'attack' | 'interact' | 'none';
 
 export function MobileControls({ strategy, action }: { strategy: MobileInputStrategy; action: Action }) {
   const pressed = useRef<Action>('none');

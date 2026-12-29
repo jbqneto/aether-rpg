@@ -144,21 +144,63 @@ it('stops at a live enemy and can strike immediately after releasing guard', () 
   expect(c.guard).toBe(false);
 });
 
-it('switches maps only after walking toward a portal for half a second', () => {
-  const walk = (area: Area, x: number, y: number, move: { x: number; y: number }, seconds: number) => {
-    const s = new Session({ ...newGame(), area, x, y });
-    const input = { ...new InputBuffer().read(), move };
-    for (let i = 0; i < Math.round(seconds * 50); i++) s.tick(0.02, input);
-    return s.p.area;
-  };
-  const up = { x: 0, y: -1 },
-    down = { x: 0, y: 1 };
-  expect(walk('town', 740, 350, { x: 1, y: 0 }, 0.7)).toBe('town');
-  expect(walk('town', 800, 350, { x: 0, y: 0 }, 2)).toBe('town');
-  expect(walk('town', 800, 380, up, 0.4)).toBe('town');
-  expect(walk('town', 800, 380, up, 0.6)).toBe('inn');
-  expect(walk('inn', 224, 250, down, 0.6)).toBe('town');
-  expect(walk('town', 512, 135, up, 0.6)).toBe('forest');
-  expect(walk('forest', 576, 700, down, 0.4)).toBe('forest');
-  expect(walk('forest', 576, 700, down, 0.6)).toBe('town');
+const at = (area: Area, x: number, y: number) => new Session({ ...newGame(), area, x, y });
+const idle = new InputBuffer().read();
+const run = (s: Session, seconds: number, input = {}) => {
+  for (let i = 0; i < Math.round(seconds * 50); i++) s.tick(0.02, { ...idle, ...input });
+  return s.p.area;
+};
+it('fills the portal progress while standing still and switches after 1.2 seconds', () => {
+  for (const [area, x, y, dest] of [
+    ['town', 800, 380, 'inn'],
+    ['town', 512, 135, 'forest'],
+    ['inn', 224, 250, 'town'],
+    ['forest', 576, 700, 'town']
+  ] as const) {
+    const s = at(area, x, y);
+    expect(s.portalProgress).toBe(0);
+    expect(run(s, 0.6)).toBe(area);
+    expect(s.portalProgress).toBeCloseTo(0.5);
+    expect(run(s, 0.5)).toBe(area);
+    expect(run(s, 0.2)).toBe(dest);
+    expect(s.portalProgress).toBe(0);
+    expect(run(s, 3)).toBe(dest);
+  }
+});
+it('resets the portal progress on movement, attack or leaving', () => {
+  const s = at('town', 800, 380);
+  run(s, 1);
+  run(s, 0.02, { move: { x: 0, y: -1 } });
+  expect(s.portalProgress).toBe(0);
+  expect(run(s, 0.6, { move: { x: 0, y: -1 } })).toBe('town');
+  expect(run(s, 1)).toBe('town');
+  s.p.x = 700;
+  run(s, 0.02);
+  expect(s.portalProgress).toBe(0);
+  const f = at('forest', 576, 700);
+  run(f, 1);
+  run(f, 0.02, { attack: true });
+  expect(f.portalProgress).toBe(0);
+});
+it('offers interaction near objects, attack in the forest and nothing elsewhere in town', () => {
+  const action = (...place: Parameters<typeof at>) => at(...place).project('').hud!.action;
+  expect(action('town', 512, 402)).toBe('none');
+  expect(action('town', 541, 402)).toBe('interact');
+  expect(action('inn', 330, 230)).toBe('none');
+  expect(action('forest', 576, 600)).toBe('attack');
+  const s = at('forest', 576, 160);
+  expect(s.project('').hud!.action).toBe('attack');
+  s.p.quest.status = 'accepted';
+  expect(s.project('').hud!.action).toBe('interact');
+});
+it('swings the sword only outside town', () => {
+  for (const [area, x, y, swings] of [
+    ['town', 512, 402, false],
+    ['inn', 330, 230, false],
+    ['forest', 576, 600, true]
+  ] as const) {
+    const s = at(area, x, y);
+    run(s, 0.02, { attack: true });
+    expect(s.fight.swing > 0).toBe(swings);
+  }
 });

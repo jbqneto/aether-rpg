@@ -1,5 +1,6 @@
 import { actors, costs, distance, maps, names, type NPC, type Area } from '../content/world';
-import { Combat } from '../domain/combat';
+import { canAttack, Combat } from '../domain/combat';
+import { holdPortal, portalSeconds } from '../domain/portal';
 import { credit, deliver, drink, type Progress } from '../domain/progress';
 import type { GameInput } from './input';
 
@@ -9,6 +10,8 @@ interface Dialogue {
   confirm: string;
   cancel?: boolean;
 }
+/** Função do botão principal; 'none' indica ataque desativado. */
+export type Action = 'attack' | 'interact' | 'none';
 export interface SessionProjection {
   x: number;
   y: number;
@@ -25,6 +28,7 @@ export interface SessionProjection {
     potions: number;
     objective: string;
     prompt: string;
+    action: Action;
     notice: string;
     dialogue: Dialogue | null;
     warning: string;
@@ -42,6 +46,10 @@ export class Session {
   private portalHold = 0;
   constructor(readonly p: Progress) {
     this.fight = new Combat(p);
+  }
+  /** De 0 a 1, lido pela cena a cada quadro. */
+  get portalProgress() {
+    return this.portalHold / portalSeconds;
   }
   message(text: string, seconds = 3) {
     this.notice = text;
@@ -147,12 +155,10 @@ export class Session {
     const before = p.level;
     const dead = this.fight.dead;
     this.fight.tick(dt, input.move, input.attack, input.defend);
-    // Portas para a vila ficam ao sul; as demais, ao norte. Passar de lado não conta.
-    const portal = this.near();
-    const toward = portal?.type === 'portal' ? input.move.y * (portal.name === 'town' ? 1 : -1) : 0;
-    const entering = toward > Math.abs(input.move.x) && !this.fight.dead && !this.fight.swing;
-    this.portalHold = entering ? this.portalHold + dt : 0;
-    if (this.portalHold >= 0.5) this.interact();
+    const { moving, swing } = this.fight;
+    const waiting = this.near()?.type === 'portal' && !moving && !swing && !this.fight.dead;
+    this.portalHold = holdPortal(this.portalHold, dt, waiting);
+    if (this.portalHold >= portalSeconds) this.interact();
     if (dead && !this.fight.dead) this.message('De volta à praça · Vida restaurada');
     if (p.level > before) this.message('Nível ' + p.level + ' · Vida restaurada');
     if (input.action && !dead && !this.fight.dead && !this.fight.swing) this.interact();
@@ -199,6 +205,7 @@ export class Session {
         potions: p.item.count,
         objective,
         prompt,
+        action: o ? 'interact' : canAttack(p.area) ? 'attack' : 'none',
         notice: fight.elapsed < this.until ? this.notice : '',
         dialogue: this.dialogue,
         warning

@@ -4,7 +4,7 @@ import { DesktopInputStrategy } from '../game/adapters/DesktopInputStrategy';
 import { MobileInputStrategy } from '../game/adapters/MobileInputStrategy';
 import { createGame } from '../game/game';
 import { names } from '../game/content/world';
-import { MobileControls, type Action } from '../ui/MobileControls';
+import { MobileControls } from '../ui/MobileControls';
 import { art } from '../ui/art';
 import { useDevice } from './useDevice';
 import { useSessionStore } from './sessionStore';
@@ -42,8 +42,7 @@ export function App() {
   const blocked = device.mobile && device.portrait;
   const { x, y, started, hud } = useSessionStore();
   const dialog = hud?.dialogue;
-  // shortcut: deduz do aviso na tela até a projeção trazer hud.action; depois, ler direto.
-  const action = (hud as { action?: Action } | undefined)?.action ?? (hud?.prompt ? 'interact' : 'attack');
+  const action = hud?.action ?? 'none';
 
   useEffect(() => {
     if (!host.current) return;

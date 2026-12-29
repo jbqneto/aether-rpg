@@ -1,5 +1,11 @@
 # Status
 
+## Botão contextual e espera no portal · 29/12/2026
+
+- `hud.action`: `interact` perto de NPC, erva da missão ou portal; `attack` no bosque; `none` (ataque desativado) no resto da vila e nas casas. O domínio também recusa o golpe fora do bosque (`canAttack`), inclusive pelo teclado.
+- `Session.portalProgress` (0 a 1) sobe com o herói parado no raio já existente do portal (58 px), zera ao mover, atacar ou sair, e troca de mapa em 1,2 s (`src/game/domain/portal.ts`). Substitui a regra de 0,5 s andando. Destinos e pontos de chegada não mudaram, e Interagir no portal continua imediato.
+- `npm run check` passou (19 testes e build). E2e completo no desktop e no celular emulado: 15 aprovados e 5 ignorados por perfil. `quest.spec.ts` não foi alterado. Sem teste em celular físico.
+
 ## Herói v3 em oito direções · 28/12/2026
 
 - `python3 scripts/assets/hero_v3.py` gera repouso, caminhada (8 quadros), ataque, defesa, dano e morte a partir da folha de poses aprovada em `scripts/assets/sources/`. Tronco pintado, com pernas, braço da espada e escudo articulados por script. Espada embainhada e escudo nas costas fora de combate.
@@ -9,7 +15,7 @@
 ## Correções de celular na UI · 28/12/2026
 
 - Um só botão principal alterna entre espada e mão, com aparência apagada quando a ação é `none`. A barra de progresso do portal é desenhada sob o herói. O menu de imagem do Android foi bloqueado no toque longo.
-- Dependem de `session.ts` (Codex), com nomes já combinados: `hud.action` (`attack`, `interact`, `none`), `hud.portal` e `Session.portalProgress`. Até lá, a mão é deduzida do aviso na tela, o ataque não fica apagado na vila e a barra não aparece.
+- O estado que faltava em `session.ts` entrou na seção acima.
 - `npm run check` passou (16 testes e build). E2e completo com 15 aprovados e 5 ignorados por perfil. O teste novo confere o cancelamento do menu no Chromium emulado. Falta confirmar em um Android físico.
 
 ## Integração visual v2, etapas 1 a 4 · 28/12/2026

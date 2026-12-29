@@ -34,6 +34,8 @@ function spawn(site: (typeof spawns)[number]) {
     death: 0
   };
 }
+/** A vila e as casas são áreas seguras: a espada só sai da bainha no bosque. */
+export const canAttack = (area: Area) => area === 'forest';
 export type Enemy = ReturnType<typeof spawn>;
 export class Combat {
   foes = spawns.map(spawn);
@@ -64,7 +66,7 @@ export class Combat {
     this.hurt = Math.max(0, this.hurt - dt);
     this.moving = !!(v.x || v.y);
     if (this.moving && !this.swing) this.dir = facing(v);
-    if (attack && !this.swing && !defend) this.swing = 0.6;
+    if (attack && canAttack(p.area) && !this.swing && !defend) this.swing = 0.6;
     this.guard = defend && !this.swing && !this.exhausted;
     this.stamina = Math.min(100, Math.max(0, this.stamina + dt * (this.guard ? -30 : 20)));
     if (!this.stamina) {
