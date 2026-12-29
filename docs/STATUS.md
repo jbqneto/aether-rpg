@@ -1,5 +1,12 @@
 # Status
 
+## Sentinela-broto na arte v2 · 29/12/2026
+
+- Repouso, preparo e golpe da folha do Flow viram repouso, passo, ataque, dano e queda, em células de 160 px. O contato continua no quadro 3 e o momento do dano não mudou.
+- Na ronda, os inimigos paravam a cada dois ou três quadros, o que faria a figura nova tremer. Agora andam sem interrupção, com teste unitário.
+- Limite da arte: há uma só vista. O lado oeste usa o espelho, e de costas a sentinela continua mostrando o rosto.
+- `npm run check` passou (39 testes) e o e2e completo passou nos dois perfis (24 aprovados, 6 ignorados por perfil).
+
 ## Maela na arte v2 · 29/12/2026
 
 - Maela em oito direções, cortada da folha do Flow por `scripts/assets/figures_v2.py`, em células de 160 px com respiração de quatro quadros. Conversa, missões, colisões e portais iguais.

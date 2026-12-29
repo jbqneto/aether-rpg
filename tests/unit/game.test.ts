@@ -285,3 +285,19 @@ it('walks foes around an obstacle instead of leaving them stuck behind it', () =
     expect([name, attacked]).toEqual([name, true]);
   }
 });
+
+it('keeps foes pacing their post without stopping at every other frame', () => {
+  const p = newGame();
+  Object.assign(p, { area: 'forest', x: 576, y: 700 });
+  const c = new Combat(p);
+  const foe = c.foes.find((f) => f.site.name === 'root-1')!;
+  c.tick(1 / 60, stop, false, false);
+  let switches = 0;
+  for (let i = 0; i < 300; i++) {
+    const before = foe.moving;
+    c.tick(1 / 60, stop, false, false);
+    if (foe.moving !== before) switches++;
+  }
+  // Só para um instante em cada ponta da ronda, no máximo duas em cinco segundos.
+  expect(switches).toBeLessThanOrEqual(4);
+});

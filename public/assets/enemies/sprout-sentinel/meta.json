@@ -1,12 +1,11 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "sprout-sentinel",
-  "name": "Sentinela-broto",
-  "frameWidth": 96,
-  "frameHeight": 96,
+  "frameWidth": 160,
+  "frameHeight": 160,
   "pivot": {
-    "x": 48,
-    "y": 76
+    "x": 80,
+    "y": 138
   },
   "directions": [
     "S",
@@ -18,54 +17,38 @@
     "E",
     "SE"
   ],
-  "directionOrder": "rows",
-  "palette": {
-    "bark": "#79533D",
-    "moss": "#6C8149",
-    "leafLight": "#A0B66A",
-    "shadow": "#344C36",
-    "eyes": "#E3BC69"
-  },
   "actions": {
     "idle": {
       "file": "idle.png",
       "frameCount": 4,
-      "fps": 5,
+      "fps": 6,
       "loop": true
     },
     "walk": {
       "file": "walk.png",
       "frameCount": 6,
-      "fps": 9,
+      "fps": 11,
       "loop": true
     },
     "attack": {
       "file": "attack.png",
       "frameCount": 6,
-      "fps": 11,
+      "fps": 12,
       "loop": false,
-      "contactFrameIndex": 3,
-      "damageWindow": {
-        "startFrame": 3,
-        "endFrame": 4
-      }
+      "contactFrameIndex": 3
     },
     "hurt": {
       "file": "hurt.png",
       "frameCount": 2,
-      "fps": 8,
+      "fps": 12,
       "loop": false
     },
     "death": {
       "file": "death.png",
       "frameCount": 4,
-      "fps": 6,
+      "fps": 8,
       "loop": false
     }
   },
-  "generation": {
-    "method": "deterministic-local-script",
-    "script": "scripts/assets/generate_enemies.py",
-    "externalServicesUsed": false
-  }
+  "scale": 0.5
 }

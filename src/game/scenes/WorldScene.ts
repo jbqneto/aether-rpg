@@ -301,7 +301,7 @@ export class WorldScene extends Phaser.Scene {
           ? 'attack'
           : f.hurt
             ? 'hurt'
-            : f.moving
+            : f.moving || f.recover
               ? 'walk'
               : 'idle';
       const phase = f.death
@@ -312,14 +312,16 @@ export class WorldScene extends Phaser.Scene {
             ? 3 + (stats.recovery - f.recover) * 12
             : f.hurt
               ? (0.16 - f.hurt) * 12
-              : t * (f.moving ? 11 : 6);
+              : f.recover
+                ? 0
+                : t * (f.moving ? 11 : 6);
       this.pose(s, f.kind, f.dir, act, Math.max(0, phase));
       s.setAlpha(f.hurt ? 0.65 : 1);
       if (f.wind)
         g.lineStyle(2, 0xffae56).strokeCircle(f.x, f.y - 4, stats.reach * (1 - f.wind / stats.windup));
       if (f.hp && (f.hp < stats.hp || f.wind)) {
-        g.fillStyle(0x251821).fillRect(f.x - 16, f.y - 48, 32, 5);
-        g.fillStyle(0xf17e59).fillRect(f.x - 15, f.y - 47, (30 * f.hp) / stats.hp, 3);
+        g.fillStyle(0x251821).fillRect(f.x - 16, f.y - 57, 32, 5);
+        g.fillStyle(0xf17e59).fillRect(f.x - 15, f.y - 56, (30 * f.hp) / stats.hp, 3);
       }
     });
   }

@@ -1,11 +1,13 @@
-"""Corta Maela da folha do Flow em células de 160 px. Uso: figures_v2.py <pasta v2/flow>"""
+"""Corta Maela e a sentinela-broto das folhas do Flow em células de 160 px. Uso: figures_v2.py <pasta v2/flow>"""
 import json
 import sys
 from pathlib import Path
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 CELL, PX, PY, SCALE = 160, 80, 138, 0.5
 DIRECTIONS = ['S', 'SW', 'W', 'NW', 'N', 'NE', 'E', 'SE']
+# A arte dos inimigos tem uma vista só, voltada para a direita; SW, W e NW usam o espelho.
+MIRRORED = (1, 2, 3)
 BREATH = [1, 1.008, 1.016, 1.008]
 
 
@@ -70,6 +72,44 @@ def maela(flow):
     describe('npcs', 'maela', dict(idle=dict(file='idle.png', frameCount=4, fps=4, loop=True)))
 
 
+def enemy(name, poses, ground, size, step, tilt, walk, fall):
+    """Repouso, preparo e golpe viram cinco ações; o passo balança a figura sobre um pé de cada vez."""
+    def draw(pose, *args, **kw):
+        return frame(*poses[pose], ground, size, *args, **kw)
+    actions = dict(
+        idle=[draw('rest', s) for s in BREATH],
+        walk=[draw(walk, 1, side * tilt * lift, side * -step) for side in (1, -1) for lift in (0, 1, 0.6)],
+        attack=[draw('ready'), draw('ready', 0.95), draw('ready', 0.9), draw('strike'), draw('strike'), draw('ready')],
+        hurt=[draw('ready', 0.96, 8, -step), draw('ready', 1, 4, -step)],
+        death=[draw(fall, s, alpha=a) for s, a in ((1, 1), (0.82, 0.8), (0.62, 0.5), (0.42, 0.25))])
+    fps = dict(idle=6, walk=11, attack=12, hurt=12, death=8)
+    for action, cells in actions.items():
+        flipped = [ImageOps.mirror(c) for c in cells]
+        save('enemies', name, action, [flipped if d in MIRRORED else cells for d in range(8)])
+    meta = describe('enemies', name, {
+        a: dict(file=f'{a}.png', frameCount=len(c), fps=fps[a], loop=a in ('idle', 'walk'),
+                **(dict(contactFrameIndex=3) if a == 'attack' else {})) for a, c in actions.items()})
+    path = Path('public/assets/manifest.json')
+    manifest = json.loads(path.read_text())
+    manifest['enemies'][name] = dict(
+        meta=f'enemies/{name}/meta.json', frameWidth=CELL, frameHeight=CELL, pivot=meta['pivot'], directions=DIRECTIONS,
+        actions={a: f'enemies/{name}/{a}.png' for a in actions},
+        frameCounts={a: len(c) for a, c in actions.items()}, attackContactFrameIndex=3,
+        source='ai-generated-original (aether-art-t1c/v2/flow), animated locally by scripts/assets/figures_v2.py')
+    path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n')
+
+
+def sprout(flow):
+    im = Image.open(flow / 'sentinela-broto-3-poses-flow-2k.png').convert('RGBA')
+    ground = 1392
+    poses = {}
+    for pose, seed in dict(rest=(430, 1100), ready=(1110, 1100), strike=(1800, 1100)).items():
+        figure = cut(im, seed)
+        poses[pose] = (figure, feet(figure, ground))
+    enemy('sprout-sentinel', poses, ground, 104 / 1050, 14, 6, 'rest', 'ready')
+
+
 if __name__ == '__main__':
     source = Path(sys.argv[1])
     maela(source)
+    sprout(source)

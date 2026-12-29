@@ -139,7 +139,7 @@ export class Combat {
       const chase = range < 156 && distance(f.site, p) < 203;
       const target = chase ? p : { x: f.site.x + 24 * Math.sin(this.elapsed * 0.85), y: f.site.y };
       const d = distance(f, target);
-      if (d < 2) continue;
+      if (d < 0.01) continue;
       const dir = { x: (target.x - f.x) / d, y: (target.y - f.y) / d };
       f.dir = facing(dir);
       if (chase && range <= stats.reach - 6) {
