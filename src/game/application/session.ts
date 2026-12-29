@@ -107,24 +107,25 @@ export class Session {
   }
   private interact() {
     const o = this.near();
-    if (!o) return;
+    if (!o || o.type === 'portal') return;
     const p = this.p;
     if (o.type === 'npc') {
       this.fight.guard = false;
       this.fight.moving = false;
       this.dialogue = this.talk(o.name as NPC);
-    } else if (o.type === 'portal') {
-      const dest = o.name as Area;
-      const back = maps[dest].objects.find((a) => a.type === 'portal' && a.name === p.area)!;
-      Object.assign(p, { area: dest, x: back.x, y: back.y + (dest === 'town' ? 72 : -72) });
-      this.fight.dir = dest === 'town' ? 0 : 4;
-      this.fight.guard = false;
-      this.portalHold = 0;
-      this.message(names[dest], 1.6);
     } else {
       credit(p, o.name);
       this.message('Erva de orvalho  +1', 1.5);
     }
+  }
+  private travel(dest: Area) {
+    const p = this.p;
+    const back = maps[dest].objects.find((a) => a.type === 'portal' && a.name === p.area)!;
+    Object.assign(p, { area: dest, x: back.x, y: back.y + (dest === 'town' ? 72 : -72) });
+    this.fight.dir = dest === 'town' ? 0 : 4;
+    this.fight.guard = false;
+    this.portalHold = 0;
+    this.message(names[dest], 1.6);
   }
   tick(dt: number, input: GameInput) {
     if (input.paused) return;
@@ -156,9 +157,10 @@ export class Session {
     const dead = this.fight.dead;
     this.fight.tick(dt, input.move, input.attack, input.defend);
     const { moving, swing } = this.fight;
-    const waiting = this.near()?.type === 'portal' && !moving && !swing && !this.fight.dead;
+    const o = this.near();
+    const waiting = o?.type === 'portal' && !moving && !swing && !this.fight.dead;
     this.portalHold = holdPortal(this.portalHold, dt, waiting);
-    if (this.portalHold >= portalSeconds) this.interact();
+    if (o && this.portalHold >= portalSeconds) this.travel(o.name as Area);
     if (dead && !this.fight.dead) this.message('De volta à praça · Vida restaurada');
     if (p.level > before) this.message('Nível ' + p.level + ' · Vida restaurada');
     if (input.action && !dead && !this.fight.dead && !this.fight.swing) this.interact();
@@ -205,7 +207,7 @@ export class Session {
         potions: p.item.count,
         objective,
         prompt,
-        action: o ? 'interact' : canAttack(p.area) ? 'attack' : 'none',
+        action: o && o.type !== 'portal' ? 'interact' : canAttack(p.area) ? 'attack' : 'none',
         notice: fight.elapsed < this.until ? this.notice : '',
         dialogue: this.dialogue,
         warning

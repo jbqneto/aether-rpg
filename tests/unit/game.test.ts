@@ -193,6 +193,14 @@ it('offers interaction near objects, attack in the forest and nothing elsewhere 
   s.p.quest.status = 'accepted';
   expect(s.project('').hud!.action).toBe('interact');
 });
+it('ignores the interact command on portals and offers no hand there', () => {
+  const town = at('town', 800, 380);
+  expect(town.project('').hud).toMatchObject({ action: 'none', prompt: 'Pousada' });
+  expect(at('forest', 576, 700).project('').hud!.action).toBe('attack');
+  expect(run(town, 1, { action: true })).toBe('town');
+  expect(town.portalProgress).toBeGreaterThan(0.8);
+  expect(run(town, 0.3)).toBe('inn');
+});
 it('swings the sword only outside town', () => {
   for (const [area, x, y, swings] of [
     ['town', 512, 402, false],

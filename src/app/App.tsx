@@ -176,7 +176,8 @@ export function App() {
                 <div className="prompt" role="status">
                   {hud.prompt ? (
                     <>
-                      {device.mobile ? <img src={art('interact')} alt="" /> : <kbd>E</kbd>}
+                      {action === 'interact' &&
+                        (device.mobile ? <img src={art('interact')} alt="" /> : <kbd>E</kbd>)}
                       {hud.prompt}
                     </>
                   ) : (

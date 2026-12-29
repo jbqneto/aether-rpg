@@ -2,9 +2,9 @@
 
 ## Botão contextual e espera no portal · 29/12/2026
 
-- `hud.action`: `interact` perto de NPC, erva da missão ou portal; `attack` no bosque; `none` (ataque desativado) no resto da vila e nas casas. O domínio também recusa o golpe fora do bosque (`canAttack`), inclusive pelo teclado.
-- `Session.portalProgress` (0 a 1) sobe com o herói parado no raio já existente do portal (58 px), zera ao mover, atacar ou sair, e troca de mapa em 1,2 s (`src/game/domain/portal.ts`). Substitui a regra de 0,5 s andando. Destinos e pontos de chegada não mudaram, e Interagir no portal continua imediato.
-- `npm run check` passou (19 testes e build). E2e completo no desktop e no celular emulado: 15 aprovados e 5 ignorados por perfil. `quest.spec.ts` não foi alterado. Sem teste em celular físico.
+- `hud.action`: `interact` perto de NPC ou erva da missão; `attack` no bosque; `none` (ataque desativado) no resto da vila e nas casas. Portais não têm botão: só a espera troca de mapa, e o aviso mostra apenas o nome do destino. O domínio também recusa o golpe fora do bosque (`canAttack`), inclusive pelo teclado.
+- `Session.portalProgress` (0 a 1) sobe com o herói parado no raio já existente do portal (58 px), zera ao mover, atacar ou sair, e troca de mapa em 1,2 s (`src/game/domain/portal.ts`). Substitui a regra de 0,5 s andando. Destinos e pontos de chegada não mudaram.
+- `npm run check` passou (20 testes e build). E2e completo no desktop e no celular emulado: 15 aprovados e 5 ignorados por perfil. `quest.spec.ts` espera a troca nos portais, com todas as verificações mantidas. Sem teste em celular físico.
 
 ## Herói v3 em oito direções · 28/12/2026
 

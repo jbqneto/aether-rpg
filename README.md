@@ -2,7 +2,7 @@
 
 **Nome de trabalho, não definitivo.** Base técnica de um RPG de ação 2D original, single-player, para navegador em desktop e celular na horizontal.
 
-O primeiro capítulo inclui uma vila, duas casas e um bosque. Comece pela casa de Maela, à esquerda da praça. Aproxime-se da porta e use Interagir. O portão do bosque fica ao norte, e a trilha de volta fica ao sul.
+O primeiro capítulo inclui uma vila, duas casas e um bosque. Comece pela casa de Maela, à esquerda da praça. Pare em frente à porta e espere a barra encher para entrar. O portão do bosque fica ao norte, e a trilha de volta fica ao sul.
 
 ## Começar
 
@@ -20,7 +20,7 @@ Acesse `http://localhost:5173`. Para testar em um celular conectado à mesma red
 | Ação | Desktop | Celular na horizontal |
 | --- | --- | --- |
 | Mover e mirar | WASD ou setas | Joystick esquerdo |
-| Falar, colher ou atravessar porta | E | Interagir |
+| Falar ou colher | E | Interagir |
 | Confirmar ou cancelar conversa | E ou Esc | Botões da conversa |
 | Golpear | Espaço | Atacar |
 | Defender de frente | Segure Shift | Segure Defender |

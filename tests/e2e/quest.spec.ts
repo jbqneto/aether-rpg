@@ -48,6 +48,11 @@ test('three conversations, forest mission, single reward across reload', async (
     await expect(prompt).toContainText(label);
     await press();
   }
+  // Portals have no button: standing still on them switches the area.
+  async function cross(label: string) {
+    await expect(prompt).toContainText(label);
+    await expect(page.getByRole('button', { name: 'Interagir' })).toHaveCount(0);
+  }
   async function talk(name: string, button: string) {
     await use('Falar com ' + name);
     const choice = page.getByRole('dialog', { name }).getByRole('button', { name: button });
@@ -55,14 +60,14 @@ test('three conversations, forest mission, single reward across reload', async (
     else await choice.click();
   }
   async function visit(name: string, button: string) {
-    await use(name === 'Maela' ? 'Casa de Maela' : 'Pousada');
+    await cross(name === 'Maela' ? 'Casa de Maela' : 'Pousada');
     await at(name === 'Maela' ? 'Casa de Maela' : 'Pousada');
     await y(180);
     await talk(name, button);
   }
   async function leave() {
     await y(267);
-    await use('Vila');
+    await cross('Vila');
     await at('Vila do Cobre');
     await y(350);
   }
@@ -92,7 +97,7 @@ test('three conversations, forest mission, single reward across reload', async (
   await leave();
   await x(512);
   await y(96);
-  await use('Bosque');
+  await cross('Bosque');
   await at('Bosque do Orvalho');
   await y(575);
   await battle(1);
@@ -115,7 +120,7 @@ test('three conversations, forest mission, single reward across reload', async (
   await y(435);
   await x(576);
   await y(742);
-  await use('Vila');
+  await cross('Vila');
   await at('Vila do Cobre');
   await y(350);
   await x(224);
