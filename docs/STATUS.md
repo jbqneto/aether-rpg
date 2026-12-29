@@ -1,5 +1,12 @@
 # Status
 
+## Frente e costas do cão-de-musgo · 29/12/2026
+
+- Deitado, o cão usa a vista de frente para o sul e a de costas para o norte, noroeste e nordeste. As costas aparecem quando ele volta ao posto vindo do sul. A queda usa a frente, como as poses de pé que vêm antes dela.
+- Limite da arte: as vistas novas são só do cão deitado. Andando, preparando e saltando para o norte, ele continua mostrando o rosto.
+- `npm run check` passou (39 testes). O e2e passou nos dois perfis, menos o percurso da missão 1 no celular, que falhou uma vez com as quatro partes rodando juntas e passou nas duas repetições só desse percurso.
+- Causa da falha: o teste solta o joystick com atraso, o herói passa de y=350 na vila e trava na quina da pousada, antes de encontrar inimigos. É a mesma falha registrada na integração anterior do cão. O teste não foi alterado.
+
 ## Frente e costas da sentinela-broto · 29/12/2026
 
 - Ao andar ou atacar para o norte, noroeste e nordeste, a sentinela aparece de costas; para o sul, usa a vista de frente no repouso e no passo. Conferido no jogo com o herói nos três lados do norte.

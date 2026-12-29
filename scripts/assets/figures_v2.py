@@ -134,7 +134,12 @@ def hound(flow):
     poses = {pose: (im.crop((left, 0, right, im.height)), (right - left) / 2, 1148, 116 / 645)
              for pose, (left, right) in dict(rest=(60, 790), ready=(820, 1480), strike=(1515, 2240)).items()}
     poses |= dict(walk=poses['ready'], hurt=poses['ready'], fall=poses['rest'])
-    enemy('moss-hound', poses, {}, {}, 40, 3.5)
+    # As vistas novas são do cão deitado; de pé e no bote, todas as direções usam a de lado.
+    im = Image.open(flow / 'cao-musgo-frente-flow-2k.png').convert('RGBA')
+    front = (im, 1152, 1390, 127 / 1977)
+    im = Image.open(flow / 'cao-musgo-costas-flow-2k.png').convert('RGBA')
+    back = (im, 1183, 1450, 100 / 1424)
+    enemy('moss-hound', poses, dict(rest=front, fall=front), dict(rest=back), 40, 3.5)
 
 
 if __name__ == '__main__':
