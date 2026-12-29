@@ -14,7 +14,8 @@
       "scripts/assets/people.py",
       "scripts/assets/decor.py",
       "scripts/assets/hero_v3.py",
-      "scripts/assets/props_v2.py"
+      "scripts/assets/props_v2.py",
+      "scripts/assets/figures_v2.py"
     ]
   },
   "enemies": {

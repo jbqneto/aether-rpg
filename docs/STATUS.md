@@ -1,5 +1,11 @@
 # Status
 
+## Maela na arte v2 · 29/12/2026
+
+- Maela em oito direções, cortada da folha do Flow por `scripts/assets/figures_v2.py`, em células de 160 px com respiração de quatro quadros. Conversa, missões, colisões e portais iguais.
+- Limite da arte: o cesto não aparece nas vistas de perfil (oeste e leste).
+- `npm run check` passou (38 testes) e o e2e completo passou nos dois perfis (24 aprovados, 6 ignorados por perfil).
+
 ## Tarefas repetíveis de Tomas e Iren · 29/12/2026
 
 - Uma tarefa por personagem, oferecida de novo a cada entrega depois da quinta missão. Paga 40 XP e um tônico, sem moedas. Dados em `quests.json` com `"repeat": true`.
