@@ -12,7 +12,7 @@ MIRRORED = (1, 2, 3)
 BACK = (3, 4, 5)
 BREATH = [1, 1.008, 1.016, 1.008]
 # Para onde a passada vai em cada direção, já no lado sem espelho. Ao norte e ao sul ela sai um pouco de lado, como o corpo.
-HEADING = [(0.45, 0.45), (0.7, 0.32), (1, 0), (0.7, -0.32), (0.45, -0.45), (0.7, -0.32), (1, 0), (0.7, 0.32)]
+HEADING = [(0.45, 0.45), (0.7, 0.32), (1, 0), (0.6, -0.5), (0.3, -0.65), (0.6, -0.5), (1, 0), (0.7, 0.32)]
 # Pernas do cão em pé, da mais distante à mais próxima, em px da folha: contorno, quadril, sola, centro e
 # metade da passada, fase no ciclo e o membro pintado atrás do corpo, que a arte não mostra.
 LEGS = [
@@ -28,6 +28,19 @@ LEGS = [
 # Barriga atrás das pernas próximas, que aparece quando elas se afastam.
 BELLY = [[(1020, 945), (1150, 945), (1180, 1024), (1100, 1015), (1035, 985)],
          [(915, 920), (1010, 920), (1000, 965), (965, 980), (915, 975)]]
+# O mesmo para o cão em pé de costas, em px da folha já espelhada; a frente próxima vem erguida na arte e desce até `ground`.
+BACK_LEGS = [
+    dict(outline=[(1190, 1204), (1296, 1200), (1300, 1255), (1360, 1270), (1360, 1365), (1190, 1365), (1160, 1290), (1160, 1258)],
+         hip=1110, sole=1345, rest=0, reach=185, phase=0, limb=[(1180, 1100), (1290, 1100), (1292, 1225), (1172, 1225)]),
+    dict(outline=[(480, 1190), (800, 1190), (795, 1215), (740, 1270), (670, 1320), (670, 1520), (460, 1520), (460, 1390), (480, 1290)],
+         hip=1190, sole=1493, rest=50, reach=185, phase=0.5, limb=[]),
+    dict(outline=[(1440, 1150), (1720, 1150), (1760, 1270), (1750, 1365), (1640, 1365), (1570, 1310), (1555, 1238), (1475, 1212)],
+         hip=1150, sole=1343, ground=1395, rest=-50, reach=185, phase=0.5, limb=[]),
+    dict(outline=[(885, 1190), (1192, 1190), (1165, 1270), (1130, 1310), (1085, 1345), (1085, 1430), (1210, 1430), (1210, 1575),
+                  (980, 1575), (885, 1400)],
+         hip=1190, sole=1550, rest=-40, reach=185, phase=0, limb=[])]
+BACK_BELLY = [[(1420, 1100), (1640, 1100), (1640, 1180), (1560, 1200), (1450, 1175)],
+              [(860, 1130), (1190, 1130), (1185, 1215), (1040, 1260), (900, 1230)]]
 
 
 def cut(im, seed):
@@ -77,10 +90,12 @@ def breathe(im, floor, rise, count=8):
     return out
 
 
-def trot(im, heading, count=8):
-    """Trote: as patas em diagonal apoiam juntas. A pata apoiada recua no ritmo do corpo e a outra avança no ar."""
+def trot(im, legs_of, belly_of, zoom, heading, count=8):
+    """Trote: as patas em diagonal apoiam juntas. A pata apoiada recua no ritmo do corpo e a outra avança no ar.
+
+    `zoom` é o tamanho da figura na folha em relação ao cão de lado."""
     body, legs = im.copy(), []
-    for leg in LEGS:
+    for leg in legs_of:
         mask = Image.new('L', im.size)
         ImageDraw.Draw(mask).polygon(leg['outline'], fill=255)
         part = im.copy()
@@ -88,28 +103,28 @@ def trot(im, heading, count=8):
         body.putalpha(ImageChops.subtract(body.getchannel('A'), mask))
         if leg['limb']:
             limb = Image.new('RGBA', im.size)
-            ImageDraw.Draw(limb).polygon(leg['limb'], fill='#234a3b', outline='#10231d', width=5)
+            ImageDraw.Draw(limb).polygon(leg['limb'], fill='#234a3b', outline='#10231d', width=round(5 * zoom))
             part = Image.alpha_composite(limb, part)
         legs.append(part)
     belly = Image.new('RGBA', im.size)
-    for shape in BELLY:
+    for shape in belly_of:
         ImageDraw.Draw(belly).polygon(shape, fill='#34552a')
     body = Image.alpha_composite(belly, body)
     out = []
     for i in range(count):
         # O corpo baixa no contato e sobe na passagem, duas vezes por ciclo.
-        bob = round(7 * math.cos(4 * math.pi * i / count))
+        bob = round(7 * zoom * math.cos(4 * math.pi * i / count))
         pose = Image.new('RGBA', im.size)
-        for n, (leg, part) in enumerate(zip(LEGS, legs)):
+        for n, (leg, part) in enumerate(zip(legs_of, legs)):
             if n == 2:
                 pose.alpha_composite(ImageChops.offset(body, 0, bob))
             q = (i / count + leg['phase']) % 1
             swing = (q - 0.5) * 2 * math.pi
-            reach, lift = (1 - 4 * q, 0) if q < 0.5 else (-math.cos(swing), 34 * math.sin(swing))
+            reach, lift = (1 - 4 * q, 0) if q < 0.5 else (-math.cos(swing), 34 * zoom * math.sin(swing))
             shift = leg['rest'] + reach * leg['reach'] * heading[0]
-            sole, hip = leg['sole'] + reach * leg['reach'] * heading[1] - lift, leg['hip'] + bob
+            sole, hip = leg.get('ground', leg['sole']) + reach * leg['reach'] * heading[1] - lift, leg['hip'] + bob
             moved = Image.new('RGBA', im.size)
-            for y in range(hip, round(sole) + 14, 2):
+            for y in range(hip, round(sole) + round(14 * zoom), 2):
                 t = (y - hip) / (sole - hip)
                 source = round(leg['hip'] + t * (leg['sole'] - leg['hip']) if t < 1 else leg['sole'] + y - sole)
                 bend = min(1, t / 0.8)
@@ -158,7 +173,7 @@ def enemy(name, side, front, back, step, tilt, trots=False, **extra):
             return frame(*poses[pose], *args, **kw)
         if trots:
             idle = [frame(im, *poses['rest'][1:4]) for im in breathe(poses['rest'][0], *poses['rest'][4])]
-            walk = [frame(im, *poses['walk'][1:]) for im in trot(poses['walk'][0], heading)]
+            walk = [frame(im, *poses['walk'][1:4]) for im in trot(poses['walk'][0], *poses['walk'][4], heading)]
         else:
             idle = [draw('rest', s) for s in BREATH]
             walk = [draw('walk', 1, foot * tilt * lift, foot * -step) for foot in (1, -1) for lift in (0, 1, 0.6)]
@@ -216,17 +231,23 @@ def hound(flow):
     # O trote usa as coordenadas da folha inteira, então só apaga as outras figuras.
     alone = Image.new('RGBA', im.size)
     alone.paste(im.crop((820, 0, 1480, im.height)), (820, 0))
-    poses |= dict(walk=(alone, 1150, 1148, 116 / 645), hurt=poses['ready'], fall=poses['rest'])
-    # As vistas novas são do cão deitado; de pé e no bote, todas as direções usam a de lado.
+    poses |= dict(walk=(alone, 1150, 1148, 116 / 645, (LEGS, BELLY, 1)), hurt=poses['ready'], fall=poses['rest'])
+    # De frente só há o cão deitado. De costas há também o cão em pé; o ataque ainda usa a vista de lado em todas as direções.
     # O último item do repouso é (altura a partir da qual o dorso respira, quanto sobe).
     im = Image.open(flow / 'cao-musgo-frente-flow-2k.png').convert('RGBA')
     front = (im, 1152, 1390, 127 / 1977)
     im = Image.open(flow / 'cao-musgo-costas-flow-2k.png').convert('RGBA')
     back = (im, 1183, 1450, 100 / 1424, (900, 32))
+    # A arte em pé de costas olha para a esquerda, ao contrário das outras.
+    im = ImageOps.mirror(Image.open(flow / 'cao-musgo-costas-em-pe-flow-2k.png').convert('RGBA'))
+    # Ela também é mais clara; escurece para não mudar de tom ao virar.
+    im = Image.merge('RGBA', [c.point(lambda v: v * 0.86) for c in im.split()[:3]] + [im.getchannel('A')])
+    stand = (im, 1110, 1520, 101 / 1320)
     rest = poses['rest'] + ((900, 13),)
     # Meia passada de 80 px da folha, apoio em metade do ciclo: 29 px do mundo por ciclo sem a pata escorregar.
     stride = round(4 * 80 * 116 / 645 * SCALE)
-    enemy('moss-hound', poses | dict(rest=rest), dict(rest=front + ((690, 34),), fall=front), dict(rest=back), 40, 0,
+    enemy('moss-hound', poses | dict(rest=rest), dict(rest=front + ((690, 34),), fall=front),
+          dict(rest=back, fall=back[:4], walk=stand + ((BACK_LEGS, BACK_BELLY, 2.3),), hurt=stand), 40, 0,
           trots=True, stride=stride)
 
 

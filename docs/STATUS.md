@@ -1,5 +1,11 @@
 # Status
 
+## Cão-de-musgo de costas em pé · 30/12/2026
+
+- Para o norte, noroeste e nordeste, o cão agora trota de costas, com as quatro patas, e também aparece de costas ao ser ferido e ao cair. A arte nova olha para a esquerda; o script a espelha, e ajusta tamanho e tom aos da vista de lado.
+- Limite da arte: falta o bote de costas. O ataque inteiro (preparo e bote) para o norte ainda usa a vista de lado, com o rosto à mostra.
+- `npm run check` passou (39 testes) e o e2e completo passou nos dois perfis. O trote foi conferido no jogo nas três direções; ferido e queda, só na folha. Nenhuma regra de jogo mudou.
+
 ## Passo do cão-de-musgo · 29/12/2026
 
 - O cão balançava inteiro, com as patas paradas. Agora trota em 8 quadros nas oito direções: as patas em diagonal apoiam juntas, recuam no chão e avançam no ar, e o corpo baixa no contato e sobe na passagem. As patas foram recortadas da pose em pé por `scripts/assets/figures_v2.py`, sem arte nova.
