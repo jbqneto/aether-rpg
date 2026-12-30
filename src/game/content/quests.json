@@ -185,6 +185,242 @@
     }
   },
   {
+    "id": "drawer-thread",
+    "title": "Fios na gaveta",
+    "giver": "maela",
+    "where": "casa à esquerda",
+    "hint": "Bosque ↑",
+    "goals": [
+      {
+        "label": "Mostrar o fio a Tomas",
+        "sites": [
+          "tomas"
+        ],
+        "count": 1,
+        "prompt": "Guardar o fio",
+        "found": "Este nó é de família. Meu avô fechava assim os sacos de sal e só ensinou a mim e a uma menina curiosa. Mostre a Iren."
+      },
+      {
+        "label": "Mostrar o fio a Iren",
+        "sites": [
+          "iren"
+        ],
+        "count": 1,
+        "then": true,
+        "prompt": "Guardar o fio",
+        "found": "Guarde isso, depressa. Essa corda descia da torre, e nós a cortamos com as próprias mãos. Diga a Maela que eu me lembro."
+      }
+    ],
+    "offer": "Os fios da gaveta se esticaram de novo, sempre para o mesmo lado. Leve um a Tomas, que entende de nós, e depois a Iren, que entende de silêncio. Quero saber quem trançou isto.",
+    "start": "Leve o fio a Tomas, na pousada.",
+    "active": "Tomas fica na pousada e Iren, na praça. Mostre o fio primeiro a Tomas. E não o enrole no dedo.",
+    "ready": "Voltou com o fio inteiro. O que eles disseram?",
+    "handIn": "Contar o que ouviu",
+    "thanks": "Um nó de família e uma corda cortada. Os dois sabem mais do que contaram. Vou deixar a chaleira no fogo: um dia eles vêm.",
+    "after": "O fio agora aponta para a porta. Deixei uma cadeira na frente dela. Só por garantia.",
+    "reward": {
+      "xp": 280,
+      "coins": 40,
+      "potions": 1
+    }
+  },
+  {
+    "id": "salted-doorstep",
+    "title": "Sal na soleira",
+    "giver": "tomas",
+    "where": "pousada à direita",
+    "hint": "Bosque ↑",
+    "goals": [
+      {
+        "label": "Raízes",
+        "sites": [
+          "salt-0",
+          "salt-1",
+          "salt-2",
+          "salt-3"
+        ],
+        "count": 2,
+        "prompt": "Colher raiz salgada",
+        "found": "Raiz salgada  +1"
+      },
+      {
+        "label": "Levar raízes a Maela",
+        "sites": [
+          "maela"
+        ],
+        "count": 1,
+        "then": true,
+        "prompt": "Espalhar as raízes",
+        "found": "Tomas mandou isto? Ele não pisa nesta casa há anos. Espalhe na soleira, em círculo. Pronto: a chaleira parou de tremer."
+      }
+    ],
+    "offer": "Maela dorme com uma cadeira na porta, e eu durmo mal por ela. Sal de cozinha não segura mais nada. Colha duas raízes salgadas na Mata Funda e leve direto à casa dela?",
+    "start": "As raízes ficam na Mata Funda, a leste do bosque.",
+    "active": "Duas raízes da Mata Funda, onde crescem flores fora da trilha. Depois, direto para a casa de Maela.",
+    "ready": "Cheirando a terra salgada! Ela deixou você entrar?",
+    "handIn": "Contar que funcionou",
+    "thanks": "Funcionou, é? Meu avô ia rir de mim. Ele fazia um círculo em cada porta da vila e pulava só uma. Nunca disse por quê.",
+    "after": "Refiz o círculo da pousada hoje cedo. Sobrou sal para mais uma porta, se um dia eu souber qual.",
+    "reward": {
+      "xp": 300,
+      "coins": 45,
+      "potions": 1
+    }
+  },
+  {
+    "id": "cold-stones",
+    "title": "Ervas para os marcos",
+    "giver": "iren",
+    "where": "praça",
+    "hint": "Bosque ↑",
+    "goals": [
+      {
+        "label": "Ervas",
+        "sites": [
+          "west",
+          "north",
+          "east"
+        ],
+        "count": 3,
+        "prompt": "Colher erva",
+        "found": "Erva de orvalho  +1"
+      },
+      {
+        "label": "Ervas nos marcos",
+        "sites": [
+          "stone-near",
+          "stone-north",
+          "stone-east"
+        ],
+        "count": 3,
+        "then": true,
+        "prompt": "Deixar erva",
+        "found": "A pedra esfriou  +1"
+      }
+    ],
+    "offer": "Maela dorme, enfim. Falta acalmar os marcos. Erva de orvalho esfria pedra: colha três no bosque e deixe uma em cada marco, o do bosque e os dois da Mata Funda. Você vai?",
+    "start": "Colha as ervas nas três pontas da trilha do bosque.",
+    "active": "As ervas ficam nas três pontas da trilha. Os marcos: um no cruzamento do bosque e dois na Mata Funda.",
+    "ready": "O vento mudou. As pedras esfriaram?",
+    "handIn": "Contar sobre as pedras",
+    "thanks": "As três, frias. E mesmo assim o chão zumbe. Éramos quatro, Aventureiro, e cada um empilhou a sua. Você contou três.",
+    "after": "Três pedras para quatro pessoas. Pense nisso enquanto treina.",
+    "reward": {
+      "xp": 340,
+      "coins": 50,
+      "potions": 2
+    }
+  },
+  {
+    "id": "wandering-song",
+    "title": "O canto que anda",
+    "giver": "maela",
+    "where": "casa à esquerda",
+    "hint": "Bosque ↑",
+    "goals": [
+      {
+        "label": "Escutar o poço",
+        "sites": [
+          "old-well"
+        ],
+        "count": 1,
+        "prompt": "Escutar o poço",
+        "found": "O canto foi para o norte da clareira"
+      },
+      {
+        "label": "Marco ao norte",
+        "sites": [
+          "stone-north"
+        ],
+        "count": 1,
+        "then": true,
+        "prompt": "Escutar o marco",
+        "found": "O canto desceu para o sudeste"
+      },
+      {
+        "label": "Marco a sudeste",
+        "sites": [
+          "stone-east"
+        ],
+        "count": 1,
+        "then": true,
+        "prompt": "Escutar o marco",
+        "found": "O canto parou nas flores, a oeste"
+      },
+      {
+        "label": "Flores a oeste do marco",
+        "sites": [
+          "salt-1"
+        ],
+        "count": 1,
+        "then": true,
+        "prompt": "Cavar a raiz",
+        "found": "Um guizo de cobre, ainda morno"
+      }
+    ],
+    "offer": "Acordei com a canção da minha irmã, inteira, vinda do leste. Ela começa no poço da Mata Funda e anda. Siga o canto de um lugar a outro e me diga onde ele para. Por favor.",
+    "start": "Comece pelo poço, ao sul da clareira da Mata Funda.",
+    "active": "Comece no poço, ao sul da clareira da Mata Funda. Cada lugar mostra o próximo. Se o canto calar, espere: ela sempre respirava ali.",
+    "ready": "Suas mãos estão sujas de terra. O que havia lá?",
+    "handIn": "Entregar o guizo",
+    "thanks": "O guizo do tornozelo dela. Estava morno? Dizem que o mato devolve o que não consegue guardar. Eu acho que alguém o devolveu.",
+    "after": "O guizo fica na janela. Quando venta do leste, ele toca antes do vento.",
+    "reward": {
+      "xp": 380,
+      "coins": 55,
+      "potions": 2
+    }
+  },
+  {
+    "id": "oil-and-wick",
+    "title": "Óleo e pavio",
+    "giver": "iren",
+    "where": "praça",
+    "hint": "Bosque ↑",
+    "goals": [
+      {
+        "label": "Cães",
+        "sites": [
+          "howl-a",
+          "howl-b",
+          "howl-c"
+        ],
+        "count": 3
+      },
+      {
+        "label": "Óleo",
+        "sites": [
+          "tomas"
+        ],
+        "count": 1,
+        "then": true,
+        "prompt": "Levar o óleo",
+        "found": "Óleo para a lanterna de Iren? Ele jurou que nunca mais a acendia. Leve o bom, o do meu avô. E não me conte para que é."
+      },
+      {
+        "label": "Pavio",
+        "sites": [
+          "maela"
+        ],
+        "count": 1,
+        "prompt": "Levar o pavio",
+        "found": "Ele pediu um pavio a mim? Espere. Trancei este com os fios da gaveta. Eles não se mexem mais. Acho que queriam isto."
+      }
+    ],
+    "offer": "Um guizo devolvido é um convite. Vou acender a lanterna velha. Afaste os três cães da Mata Funda, depois busque óleo com Tomas e um pavio com Maela. Antes que eu mude de ideia.",
+    "start": "Primeiro os três cães da Mata Funda.",
+    "active": "Os cães rondam a leste, a sudoeste e ao norte da clareira. O óleo está na pousada, e o pavio, na casa de Maela.",
+    "ready": "Óleo, pavio e três cães a menos. Minha mão não costuma tremer.",
+    "handIn": "Entregar óleo e pavio",
+    "thanks": "Acendeu na primeira faísca. Veja a chama: ela se inclina para a torre, sem vento nenhum. Ainda não é hora. Treine, e eu guardo a luz.",
+    "after": "A lanterna está acesa e não gasta óleo. Quando estiver no nível dez, venha falar comigo.",
+    "reward": {
+      "xp": 420,
+      "coins": 70,
+      "potions": 2
+    }
+  },
+  {
     "id": "salt-watch",
     "repeat": true,
     "title": "Ronda do sal",

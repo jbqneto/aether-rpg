@@ -1,5 +1,14 @@
 # Status
 
+## Missões 6 a 10 · 30/12/2026
+
+- Cinco missões depois da quinta, com objetivos novos: levar um item de uma pessoa a outra, colher num mapa e entregar em outro, e seguir pistas em ordem na Mata Funda. Só usam personagens, inimigos e pontos que já existiam. Mapas, colisões e portais iguais.
+- Um objetivo pode ser um personagem, e pode esperar os anteriores (`"then": true` em `quests.json`). O HUD mostra só a etapa atual. O save recusa etapas puladas.
+- Saves antigos continuam válidos, inclusive os que já faziam tarefas repetíveis: a cadeia nova aparece na próxima conversa, e as repetíveis voltam depois da décima missão.
+- Medição em [PACING.md](PACING.md): a cadeia agora vai até o nível 7. A repetição ainda responde por 63% do XP até o nível 10.
+- `npm run check` passou (44 testes). O e2e passou nos dois perfis, com um teste novo de entrega a Tomas e a Iren. Na última rodada, a rotação em 873×393 no celular emulado falhou uma vez, à espera da página com a máquina sobrecarregada, e passou nas duas repetições. As cinco missões também foram jogadas inteiras no Chromium, com toque emulado.
+- Limites: sem teste em celular físico nem com pessoas. Iren não tem casa no jogo; as entregas a Iren são na praça.
+
 ## Preparo, bote e pouso dos inimigos · 30/12/2026
 
 - Preparo: os dois inimigos se encolhem no primeiro quarto do tempo e seguram a pose até o golpe.

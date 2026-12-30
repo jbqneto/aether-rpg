@@ -1,16 +1,16 @@
 # Ritmo de progressão
 
-A tabela em `src/game/content/world.ts` soma 7.840 XP. As cinco missões de `src/game/content/quests.json` dão 850 XP, mais pelo menos 75 dos combates que elas exigem. Uma volta no Bosque do Orvalho rende 38 XP e uma na Mata Funda, 47 XP: média de 42,5. O reaparecimento exige 45 segundos de simulação e afastamento do ponto. Não há condição de tempo para subir de nível.
+A tabela em `src/game/content/world.ts` soma 7.840 XP. As dez missões de `src/game/content/quests.json` dão 2.570 XP, mais pelo menos 102 dos combates que elas exigem. Uma volta no Bosque do Orvalho rende 38 XP e uma na Mata Funda, 47 XP: média de 42,5. O reaparecimento exige 45 segundos de simulação e afastamento do ponto. Não há condição de tempo para subir de nível.
 
-Modelo de sensibilidade, sem telemetria humana. Supõe dez minutos por missão e 163 voltas, com arredondamento para cima, para os 6.915 XP restantes. O teste `models the progression range` refaz a conta a partir dos dados.
+Modelo de sensibilidade, sem telemetria humana. Supõe dez minutos por missão e 122 voltas, com arredondamento para cima, para os 5.168 XP restantes. O teste `models the progression range` refaz a conta a partir dos dados.
 
 | Perfil hipotético | Segundos por volta, incluindo deslocamento e pausas | Tempo total aproximado |
 | --- | ---: | ---: |
-| Iniciante | 105 | 5 h 35 |
-| Típico | 72 | 4 h 05 |
-| Experiente | 55 | 3 h 19 |
+| Iniciante | 105 | 5 h 14 |
+| Típico | 72 | 4 h 06 |
+| Experiente | 55 | 3 h 32 |
 
-Os tempos por volta e por missão são hipóteses. A estimativa não comprova quatro horas de jogo típico. A repetição de voltas depois da quinta missão é o principal risco de ritmo. Medir com jogadores antes de ajustar XP.
+Os tempos por volta e por missão são hipóteses. A estimativa não comprova quatro horas de jogo típico. A repetição de voltas depois da décima missão é o principal risco de ritmo. Medir com jogadores antes de ajustar XP.
 
 ## Medição com jogador automático · 29/12/2026
 
@@ -31,7 +31,7 @@ Jogo real no Chromium em 873×393, com toques, uma sessão por linha, 58 a 59 qu
 
 ## Tarefas repetíveis · 29/12/2026
 
-Tomas e Iren oferecem uma tarefa cada depois da quinta missão. Cada entrega paga 40 XP e um tônico. Uma rodada de cada por estilo, com o mesmo jogador automático no nível 4:
+Tomas e Iren oferecem uma tarefa cada depois da cadeia principal, que na data desta medição tinha cinco missões. Cada entrega paga 40 XP e um tônico. Uma rodada de cada por estilo, com o mesmo jogador automático no nível 4:
 
 | Tarefa | Apressado: tempo, XP com combates, tônicos gastos | Cauteloso: tempo, XP com combates, tônicos gastos |
 | --- | --- | --- |
@@ -41,3 +41,21 @@ Tomas e Iren oferecem uma tarefa cada depois da quinta missão. Cada entrega pag
 - O ritmo fica perto de 80 XP/min, contra 61 a 71 do treino livre. O trecho do nível 4 ao 10 cai para cerca de 85 minutos no piso.
 - São umas 80 entregas até o nível 10. As tarefas dão objetivo e tônico, mas continuam sendo repetição.
 - A tarefa de Tomas repõe o que gasta. A de Iren gasta mais tônicos do que paga; descansar na pousada compensa.
+
+## Missões 6 a 10 · 30/12/2026
+
+Mesmo jogador automático, uma sessão por célula, em 873×393 e 59 quadros por segundo. Cada missão partiu de um save com nível, XP e tônicos estimados. Tempo de relógio, com a leitura das falas.
+
+| Missão | XP e tônicos pagos | Apressado: tempo, dano, tônicos gastos | Cauteloso: tempo, dano, tônicos gastos |
+| --- | --- | --- | --- |
+| 6. Fios na gaveta | 280, 1 | 46 s, 0, 0 | 47 s, 0, 0 |
+| 7. Sal na soleira | 300, 1 | 67 s, 34, 0 | 68 s, 51, 0 |
+| 8. Ervas para os marcos | 340, 2 | 83 s, 172, 3 | 92 s, 61, 1 |
+| 9. O canto que anda | 380, 2 | 74 s, 132, 2 | 81 s, 68, 1 |
+| 10. Óleo e pavio | 420, 2 | 101 s, 176, 3 | 109 s, 102, 2 |
+
+- Nenhuma morte. As cinco somam 6 a 7 minutos no piso; a cadeia inteira, 11 a 13.
+- A cadeia agora termina no começo do nível 7, com cerca de 2.900 XP dos 7.840. Antes, terminava no nível 4, com cerca de 1.040.
+- Do nível 7 ao 10 faltam cerca de 4.900 XP. No ritmo de 80 XP/min medido nas tarefas repetíveis, são perto de 60 minutos no piso, contra 85 antes, ou umas 60 entregas, contra 80.
+- A repetição caiu de 87% para 63% do XP até o nível 10. Continua sendo a maior parte do caminho.
+- O piso total até o nível 10 caiu de cerca de 90 para cerca de 75 minutos. As quatro horas de jogo típico seguem sendo uma hipótese do modelo, não uma medida.

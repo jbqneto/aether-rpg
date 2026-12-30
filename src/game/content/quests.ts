@@ -3,10 +3,12 @@ import { actors, sites, spawns, type NPC } from './world';
 
 export interface Goal {
   label: string;
-  /** Locais aceitos: inimigos ou objetos do mapa. Cada um conta uma vez. */
+  /** Locais aceitos: inimigos, objetos do mapa ou personagens. Cada um conta uma vez. */
   sites: string[];
   count: number;
-  /** Só para objetos: aviso ao chegar perto e mensagem ao interagir. */
+  /** Só abre depois de cumpridos todos os objetivos anteriores. */
+  then?: true;
+  /** Objeto: aviso ao chegar perto e mensagem ao interagir. Personagem: botão e fala. */
   prompt?: string;
   found?: string;
 }
@@ -29,6 +31,7 @@ export interface Quest {
   repeat?: true;
   reward: { xp: number; coins: number; potions: number };
 }
+export const isPerson = (site: string) => Object.hasOwn(actors, site);
 export const isFoe = (site: string) => spawns.some((s) => s.name === site);
 
 const texts = ['id', 'title', 'where', 'hint', 'offer', 'start', 'active', 'ready', 'handIn', 'thanks', 'after'] as const;
@@ -42,6 +45,7 @@ function validGoal(g: Goal) {
     g.count >= 1 &&
     g.count <= g.sites.length &&
     g.sites.every((id) => sites.some((s) => s.name === id)) &&
+    (g.then === undefined || g.then === true) &&
     (foes === g.sites.length || (!foes && text(g.prompt) && text(g.found)))
   );
 }
@@ -61,6 +65,8 @@ export function parseQuests(value: unknown): Quest[] {
         Array.isArray(q.goals) &&
         q.goals.length > 0 &&
         q.goals.every(validGoal) &&
+        !q.goals[0]!.then &&
+        !q.goals.some((g) => g.sites.includes(q.giver)) &&
         unique(q.goals.flatMap((g) => g.sites)) &&
         q.reward &&
         [q.reward.xp, q.reward.coins, q.reward.potions].every((n) => Number.isSafeInteger(n) && n >= 0)

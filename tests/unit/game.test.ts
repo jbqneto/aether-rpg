@@ -132,9 +132,13 @@ it('models the progression range without a time gate', () => {
   // Hipóteses de docs/PACING.md: 10 min por missão e uma volta por mata, no tempo de cada perfil.
   const missions = quests.reduce((total, q) => total + q.reward.xp, 0);
   const perLap = spawns.reduce((total, s) => total + species[s.type as Species].xp, 0) / 2;
-  const laps = Math.ceil((costs.reduce((a, b) => a + b) - missions - 75) / perLap);
+  // Só os combates que os objetivos exigem.
+  const fights = quests
+    .flatMap((q) => q.goals)
+    .reduce((total, g) => total + g.count * (species[spawns.find((s) => s.name === g.sites[0])?.type as Species]?.xp ?? 0), 0);
+  const laps = Math.ceil((costs.reduce((a, b) => a + b) - missions - fights) / perLap);
   const hours = [105, 72, 55].map((seconds) => (600 * quests.length + seconds * laps) / 3600);
-  expect([missions, perLap, laps]).toEqual([850, 42.5, 163]);
+  expect([missions, fights, perLap, laps]).toEqual([2570, 102, 42.5, 122]);
   expect(hours[1]).toBeGreaterThanOrEqual(4);
   expect(hours[2]).toBeLessThan(4);
 });

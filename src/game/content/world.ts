@@ -66,10 +66,10 @@ export const maps = {
   inn: map(inn),
   'herbalist-house': map(house)
 };
-/** Inimigos e objetos de missão de todos os mapas; o nome é o ID usado em missões e saves. */
+/** Inimigos, personagens e objetos de missão de todos os mapas; o nome é o ID usado em missões e saves. */
 export const sites = Object.entries(maps).flatMap(([area, m]) =>
   m.objects
-    .filter((o) => isFind(o.type) || Object.hasOwn(species, o.type))
+    .filter((o) => isFind(o.type) || o.type === 'npc' || Object.hasOwn(species, o.type))
     .map((o) => ({ ...o, area: area as Area }))
 );
 if (new Set(sites.map((s) => s.name)).size !== sites.length) throw Error('Locais repetidos');

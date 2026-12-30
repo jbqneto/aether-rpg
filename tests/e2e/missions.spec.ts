@@ -63,6 +63,19 @@ test('examines a marker in the deep forest', async ({ page }, info) => {
   await interact(page, info.project.name);
   await expect(page.locator('.tracker')).toContainText('Marcos 1/3');
 });
+test('shows the thread to Tomas and then to Iren', async ({ page }, info) => {
+  const thread = { id: 'drawer-thread', status: 'accepted', picked: [], kills: [] };
+  await start(page, 'inn', 224, 180, thread, 190);
+  const tracker = page.locator('.tracker');
+  await expect(tracker).toContainText('Mostrar o fio a Tomas 0/1');
+  await interact(page, info.project.name);
+  await page.getByRole('dialog', { name: 'Tomas' }).getByRole('button', { name: 'Guardar o fio' }).click();
+  await expect(tracker).toContainText('Mostrar o fio a Iren 0/1');
+  await start(page, 'town', 576, 445, { ...thread, picked: ['tomas'] }, 190);
+  await interact(page, info.project.name);
+  await page.getByRole('dialog', { name: 'Iren' }).getByRole('button', { name: 'Guardar o fio' }).click();
+  await expect(tracker).toContainText('Volte a Maela');
+});
 test('takes the tonic and interacts with the thumb still on the stick', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'mobile');
   await start(page, 'deep-forest', 1030, 640, stones, 55, 50);

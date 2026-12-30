@@ -63,10 +63,19 @@ export function accept(p: Progress, giver?: NPC) {
 const found = (q: Progress['quest']) => [...q.picked, ...q.kills];
 export const goalCount = (p: Progress, goalSites: string[]) =>
   goalSites.filter((id) => found(p.quest).includes(id)).length;
+/** Objetivos da etapa atual: um `then` espera todos os que vêm antes dele. */
+export function stage(p: Progress) {
+  const { goals } = currentQuest(p);
+  const next = goals.findIndex(
+    (g, i) => g.then && goals.slice(0, i).some((d) => goalCount(p, d.sites) < d.count)
+  );
+  const open = next < 0 ? goals : goals.slice(0, next);
+  return open.slice(Math.max(0, open.map((g) => !!g.then).lastIndexOf(true)));
+}
 /** Objetivo em aberto que ainda conta este local. */
 export function openGoal(p: Progress, id: string) {
   if (p.quest.status !== 'accepted' || found(p.quest).includes(id)) return;
-  const goal = currentQuest(p).goals.find((g) => g.sites.includes(id));
+  const goal = stage(p).find((g) => g.sites.includes(id));
   return goal && goalCount(p, goal.sites) < goal.count ? goal : undefined;
 }
 export function credit(p: Progress, id: string) {
@@ -107,6 +116,8 @@ function validQuest(p: Progress) {
     goals.some((g) => goalCount(p, g.sites) > g.count)
   )
     return false;
+  const reached = goals.indexOf(stage(p).at(-1)!);
+  if (goals.some((g, i) => i > reached && goalCount(p, g.sites))) return false;
   const full = goals.every((g) => goalCount(p, g.sites) === g.count);
   // As recompensas recebidas vêm só das missões já entregues, em ordem.
   const paid = quests.slice(0, delivered(p)).map((d) => d.reward);

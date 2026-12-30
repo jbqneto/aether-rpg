@@ -12,9 +12,10 @@ import {
   offeredQuest,
   offers,
   openGoal,
+  stage,
   type Progress
 } from '../domain/progress';
-import { quests } from '../content/quests';
+import { isPerson, quests } from '../content/quests';
 import type { GameInput } from './input';
 
 interface Dialogue {
@@ -142,6 +143,9 @@ export class Session {
       // Uma tarefa repetível não atrasa a conversa que o jogador veio buscar no nível 10.
       return offer.repeat && id === 'iren' && p.level === 10 ? this.chat(id, propose) : propose(after);
     }
+    const visit = openGoal(p, id);
+    if (visit)
+      return this.ask({ speaker, text: visit.found!, confirm: visit.prompt! }, () => credit(p, id), after);
     const quest = currentQuest(p);
     if (quest.giver !== id || p.quest.status === 'not_started' || p.quest.status === 'completed') return this.chat(id);
     if (p.quest.status === 'accepted')
@@ -222,9 +226,9 @@ export class Session {
     const objective = offer
       ? 'Procure ' + actors[offer.giver] + ' · ' + offer.where
       : p.quest.status === 'accepted'
-        ? quest.goals
+        ? stage(p)
             .map((g) => g.label + ' ' + goalCount(p, g.sites) + '/' + g.count)
-            .concat(p.area === 'town' ? quest.hint : [])
+            .concat(p.area === 'town' && !stage(p).some((g) => g.sites.some(isPerson)) ? quest.hint : [])
             .join(' · ')
         : p.quest.status === 'ready_to_turn_in'
           ? 'Volte a ' + actors[quest.giver]
