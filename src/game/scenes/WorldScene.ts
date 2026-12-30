@@ -12,6 +12,7 @@ import iren from '../../../public/assets/npcs/iren/meta.json';
 import sprout from '../../../public/assets/enemies/sprout-sentinel/meta.json';
 import hound from '../../../public/assets/enemies/moss-hound/meta.json';
 import { paintGround } from './ground';
+import { strike, windupFrame } from './strike';
 import manifest from '../../../public/assets/manifest.json';
 
 const people = [hero, maela, tomas, iren, sprout, hound];
@@ -45,6 +46,7 @@ export class WorldScene extends Phaser.Scene {
   private npc?: Picture;
   private enemies: Picture[] = [];
   private walked: number[] = [];
+  private launch: { x: number; y: number }[] = [];
   private tall: Picture[] = [];
   private plants = new Map<string, Picture>();
   private shadows!: Phaser.GameObjects.Graphics;
@@ -124,6 +126,7 @@ export class WorldScene extends Phaser.Scene {
     const { p, fight } = this.session!;
     this.children.removeAll(true);
     this.plants.clear();
+    this.launch = [];
     this.npc = undefined;
     this.area = p.area;
     const m = maps[p.area];
@@ -293,7 +296,20 @@ export class WorldScene extends Phaser.Scene {
         stats = species[f.kind];
       // As patas do cão seguem o chão percorrido; por tempo, elas escorregariam.
       if (f.moving) this.walked[i] = (this.walked[i] ?? 0) + Math.hypot(f.x - s.x, f.y - s.y);
-      s.setPosition(f.x, f.y).setVisible(!!(f.hp || f.death));
+      if (f.wind) this.launch[i] = { x: f.x, y: f.y };
+      const since = stats.recovery - f.recover;
+      const hit = strike(f.hp && f.recover ? since : Infinity);
+      const from = this.launch[i] ?? f;
+      const angle = (f.dir * Math.PI) / 4;
+      const { scale } = f.kind === hound.id ? hound : sprout;
+      const push = hit.push * (f.kind === 'moss-hound' ? 6 : 10);
+      // O salto real acontece num só passo da simulação; o desenho o percorre em 70 ms.
+      s.setPosition(
+        f.x + (from.x - f.x) * (1 - hit.glide) - Math.sin(angle) * push,
+        f.y + (from.y - f.y) * (1 - hit.glide) + Math.cos(angle) * push
+      )
+        .setScale(scale * (1 + hit.squash / 2), scale * (1 - hit.squash))
+        .setVisible(!!(f.hp || f.death));
       if (!s.visible) return;
       const impact = f.recover > stats.recovery - 0.25;
       const act = f.death
@@ -308,7 +324,7 @@ export class WorldScene extends Phaser.Scene {
       const phase = f.death
         ? ((0.48 - f.death) * 4) / 0.48
         : f.wind
-          ? (1 - f.wind / stats.windup) * 3
+          ? windupFrame(1 - f.wind / stats.windup)
           : impact
             ? 3 + (stats.recovery - f.recover) * 12
             : f.hurt
@@ -323,8 +339,8 @@ export class WorldScene extends Phaser.Scene {
       if (f.wind)
         g.lineStyle(2, 0xffae56).strokeCircle(f.x, f.y - 4, stats.reach * (1 - f.wind / stats.windup));
       if (f.hp && (f.hp < stats.hp || f.wind)) {
-        g.fillStyle(0x251821).fillRect(f.x - 16, f.y - 57, 32, 5);
-        g.fillStyle(0xf17e59).fillRect(f.x - 15, f.y - 56, (30 * f.hp) / stats.hp, 3);
+        g.fillStyle(0x251821).fillRect(s.x - 16, s.y - 57, 32, 5);
+        g.fillStyle(0xf17e59).fillRect(s.x - 15, s.y - 56, (30 * f.hp) / stats.hp, 3);
       }
     });
   }

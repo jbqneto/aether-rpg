@@ -1,5 +1,11 @@
 # Status
 
+## Preparo, bote e pouso dos inimigos · 30/12/2026
+
+- Preparo: os dois inimigos se encolhem no primeiro quarto do tempo e seguram a pose até o golpe.
+- Bote: o salto do cão, que já existia na simulação e acontecia num só quadro, agora é desenhado em 70 ms. Os dois inimigos avançam alguns px além da posição real no golpe (cão 6, sentinela 10) e voltam até o fim da pose de golpe. No pouso, o corpo achata 10% e se recompõe.
+- Tudo é só desenho, em `src/game/scenes/strike.ts`: dano, alcance, colisão e tempos em `Combat` não mudaram. O dano continua no primeiro instante do golpe, até 70 ms antes de o desenho do cão chegar.
+
 ## Cão-de-musgo de costas em pé · 30/12/2026
 
 - Para o norte, noroeste e nordeste, o cão agora trota de costas, com as quatro patas, e também aparece de costas ao ser ferido e ao cair. A arte nova olha para a esquerda; o script a espelha, e ajusta tamanho e tom aos da vista de lado.
